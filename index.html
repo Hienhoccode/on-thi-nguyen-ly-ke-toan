@@ -1,0 +1,3145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Nguyên lý Kế toán — Hệ thống Trắc nghiệm Máy (132 câu)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .whitespace-pre-line-custom {
+      white-space: pre-line;
+    }
+    /* Thanh cuộn tinh gọn cho bảng điều hướng */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Hiệu ứng pháo giấy confetti khi đạt 10 điểm tuyệt đối */
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confetti-fall linear forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
+  <!-- Ứng dụng chính -->
+  <div id="app" class="flex-1 flex flex-col"></div>
+
+  <!-- Chú thích cố định cuối trang xuyên suốt mọi màn hình -->
+  <footer class="bg-white/90 border-t border-slate-200 py-2.5 px-4 text-center">
+    <p class="text-xs text-slate-500 flex items-center justify-center gap-1.5">
+      <span aria-hidden="true">📵</span>
+      <span>Cấm xem tiktok, cấm chơi game khi chưa hoàn thành bài thi</span>
+    </p>
+  </footer>
+
+  <!-- Lớp hiệu ứng pháo giấy -->
+  <div id="confetti-layer" class="fixed inset-0 pointer-events-none z-60 overflow-hidden"></div>
+
+  <!-- Modal dùng chung (Xác nhận nộp bài / Chọn thời gian làm lại / Cảnh báo) -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU ĐẦY ĐỦ 132 CÂU HỎI ÔN TẬP NGUYÊN LÝ KẾ TOÁN
+    // =========================================================================
+    const RAW_QUESTIONS = [
+      {
+        id: 1,
+        type: 'fill',
+        content: `Tại C.ty X (kế toán dồn tích, khấu hao theo phương pháp đường thẳng, đvt: trđ). Có tài liệu về một TSCĐ như sau:
+- Ngày 1/1/N, mua TSCĐ với nguyên giá là 500 sử dụng cho bộ phận bán hàng. Thời gian sử dụng ước tính là 5 năm.
+- Ngày 31/12/N+3, Công ty X chi TM để nâng cấp TSCĐ 150 và chi sửa chữa nhỏ TSCĐ 10. Sau khi nâng cấp, dự tính tài sản kéo dài tuổi thọ được thêm 2 năm.
+Xác định tại thời điểm 31/12/N+3 nguyên giá là:...? giá trị hao mòn là:...? giá trị còn lại là:...?`,
+        blanks: ['Nguyên giá', 'Giá trị hao mòn', 'Giá trị còn lại'],
+        answer: [['650'], ['400'], ['250']],
+        explanation: `Chi phí nâng cấp kéo dài tuổi thọ (150) được ghi tăng nguyên giá; chi sửa chữa nhỏ (10) tính vào chi phí kỳ hiện tại → Nguyên giá = 500 + 150 = 650. Khấu hao 4 năm (từ 1/1/N đến 31/12/N+3) = 4 × (500 / 5) = 400. Giá trị còn lại = 650 - 400 = 250. (Lưu ý: ảnh trang 105–106 ghi nhầm 660; 400; 260 do cộng cả chi phí sửa chữa nhỏ).`
+      },
+      {
+        id: 2,
+        type: 'multi',
+        content: `Tại DN M Tháng 1/N có tài liệu về Hàng hóa A như sau (ĐVT: trđ):
+- Tồn đầu kỳ: Số lượng 1.500 kg; Thành tiền 300
+- Ngày 15/1 mua và nhập kho: 2.000 kg; Thành tiền 470; chi phí vận chuyển hàng mua chi hộ bên bán 30
+- Ngày 25/1 xuất kho X kg Hàng hóa A để bán với giá: 800, người mua đã nhận đủ hàng và chấp nhận thanh toán.
+1. Hãy xác định X biết Tỷ lệ Lợi nhuận gộp trên Doanh thu là 28,75% nếu Trị giá hàng xuất kho được tính theo phương pháp LIFO
+2. Với khối lượng xuất kho xác định được ở trên, phương pháp nào sau đây cho kết quả tính Lãi gộp lớn hơn so với phương pháp LIFO? (Chọn nhiều đáp án)`,
+        options: [
+          { key: 'A', text: '2.350 kg; Phương pháp bình quân' },
+          { key: 'B', text: '2.500 kg; Phương pháp FIFO' },
+          { key: 'C', text: '2.500 kg; Không có phương pháp nào thỏa mãn yêu cầu' },
+          { key: 'D', text: '2.350 kg; Không có phương pháp nào thỏa mãn yêu cầu' },
+          { key: 'E', text: '2.500 kg; Phương pháp bình quân' }
+        ],
+        answer: ['B', 'E'],
+        explanation: `Đơn giá ĐK = 300 / 1.500 = 0,2; đơn giá nhập 15/1 = 470 / 2.000 = 0,235 (chi hộ bên bán 30 không tính vào giá gốc hàng mua). Lãi gộp = 28,75% × 800 = 230 → GVHB(LIFO) = 800 - 230 = 570. Theo LIFO: 2.000 kg × 0,235 (= 470) + 500 kg × 0,2 (= 100) → X = 2.500 kg. Do giá nhập tăng (0,2 → 0,235), cả FIFO (Lãi gộp 265) và Bình quân (Lãi gộp 250) đều cho Lãi gộp lớn hơn LIFO (230) → B và E.`
+      },
+      {
+        id: 3,
+        type: 'multi',
+        content: `Cơ sở để xây dựng kết cấu chung của tài khoản kế toán là: (Chọn nhiều đáp án)`,
+        options: [
+          { key: 'A', text: 'Tính đa dạng của đối tượng kế toán' },
+          { key: 'B', text: 'Tính cân đối của đối tượng kế toán' },
+          { key: 'C', text: 'Tính vận động của đối tượng kế toán' },
+          { key: 'D', text: 'Tính khách quan của đối tượng kế toán' }
+        ],
+        answer: ['B', 'C'],
+        explanation: `Kết cấu chung của tài khoản kế toán được xây dựng dựa trên tính vận động (hai mặt đối lập tăng – giảm) và tính cân đối của đối tượng kế toán.`
+      },
+      {
+        id: 4,
+        type: 'single',
+        content: `Theo nội dung ghi chép trên sổ kế toán, sổ kế toán bao gồm:`,
+        options: [
+          { key: 'A', text: 'Sổ kế toán tổng hợp và sổ kế toán chi tiết' },
+          { key: 'B', text: 'Sổ kế toán kết hợp giữa tổng hợp và chi tiết' },
+          { key: 'C', text: 'Sổ kế toán tổng hợp; Sổ kế toán chi tiết; Sổ kế toán kết hợp giữa tổng hợp và chi tiết' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 5,
+        type: 'single',
+        content: `Khi một đơn vị kế toán bị phá sản:`,
+        options: [
+          { key: 'A', text: 'Cả chủ nợ và chủ sở hữu được thanh toán cùng lúc' },
+          { key: 'B', text: 'Chủ sở hữu được ưu tiên thanh toán trước chủ nợ' },
+          { key: 'C', text: 'Chủ nợ được ưu tiên thanh toán trước chủ sở hữu' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 6,
+        type: 'single',
+        content: `Trích Sổ cái TK PTNLĐ (kiểu 1 bên) tháng 1/N của công ty K như sau:
+- Dư đầu kỳ: 50 trđ
+- Cột số tiền bên Có tương ứng dòng TK Chi phí bán hàng: X
+- Cột số tiền bên Có tương ứng dòng TK Chi phí QLDN: 150 trđ
+- Cột số tiền bên Nợ tương ứng dòng TK Tạm ứng: 20 trđ
+- Cột số tiền bên Nợ tương ứng dòng TK Tiền mặt: Y
+Biết rằng công ty K đã chi tiền mặt để trả hết toàn bộ tiền lương hiện còn là 250 trđ. Yêu cầu: Xác định số liệu X, Y`,
+        options: [
+          { key: 'A', text: 'X = 50; Y = 270' },
+          { key: 'B', text: 'X = 120; Y = 270' },
+          { key: 'C', text: 'X = 80; Y = 250' },
+          { key: 'D', text: 'X = 70; Y = 250' }
+        ],
+        answer: 'D',
+        explanation: `Chi TM trả hết toàn bộ lương còn lại = 250 → Y = 250 và Dư cuối kỳ = 0. Tổng PS Nợ = 20 + 250 = 270 → Dư ĐK + PS Có = 50 + X + 150 = 270 → X = 70.`
+      },
+      {
+        id: 7,
+        type: 'single',
+        content: `Ngày 1/1/N, C.ty H (ĐVT: triệu đồng) mua 1 dây chuyền sản xuất với giá mua: 1.600; chi phí vận chuyển lắp đặt chạy thử: 120; giá trị thanh lý thu hồi ước tính: [bị khuất trên ảnh gốc]; thời gian sử dụng dự kiến: 5 năm, khấu hao theo phương pháp đường thẳng. Tài sản được đưa vào sử dụng ngay sau khi mua về. Ngày 1/1/N+3, C.ty H đã bán dây chuyền này với giá [bị mờ trên ảnh gốc: 600 / 1600]. Xác định lãi lỗ từ việc thanh lý tài sản này?`,
+        options: [
+          { key: 'A', text: 'Lãi 124' },
+          { key: 'B', text: 'Lỗ 124' },
+          { key: 'C', text: 'Lãi 724' },
+          { key: 'D', text: '[Phương án D bị khuất trên ảnh gốc]' }
+        ],
+        answer: 'B',
+        explanation: `Nguyên giá = 1.600 + 120 = 1.720. Nếu giá trị thanh lý thu hồi ước tính là 60 → Khấu hao/năm = (1.720 - 60) / 5 = 332 → Hao mòn 3 năm (N, N+1, N+2) = 996 → GTCL = 724. Bán giá 600 → Lỗ 124 (nếu bán 848 thì Lãi 124). Do số liệu cuối dòng bị khuất trên ảnh chụp, cần đối chiếu lại đề gốc khi ôn.`
+      },
+      {
+        id: 8,
+        type: 'fill',
+        content: `Tháng 3/N, Công ty A (tính đơn giá xuất kho theo phương pháp FIFO, đvt: trđ), có tài liệu về hàng hóa P như sau:
+- Tồn kho đầu kỳ: Số lượng: X1, Đơn giá X2
+- Trong kỳ: Nhập kho 2.000kg, đơn giá 6,5trđ/kg
+- Xuất kho 1.800kg; tổng trị giá hàng xuất là 9.600
+- Tồn kho cuối kỳ 1.200kg, trị giá hàng tồn kho cuối kỳ 6.400
+Xác định X1 là:...? X2 là:...?`,
+        blanks: ['X1', 'X2'],
+        answer: [['1000'], ['4,4', '3']],
+        explanation: `X1 = 1.800 + 1.200 - 2.000 = 1.000 kg. Tính theo FIFO từ trị giá xuất 9.600: 1.000×X2 + 800×6,5 = 9.600 → X2 = 4,4 (khớp đáp án 1000; 4.4 ghi trên màn hình). Lưu ý: dữ kiện tồn cuối kỳ 6.400 khớp với biến thể Bình quân gia quyền (Câu 66), khi đó cân đối trị giá ĐK + Nhập = Xuất + CK cho X2 = 3.`
+      },
+      {
+        id: 9,
+        type: 'single',
+        content: `Theo hình thức kế toán Nhật ký - Sổ cái, nghiệp vụ kinh tế “Khách hàng X ứng trước tiền hàng cho đơn vị bằng tiền gửi ngân hàng 150 triệu đồng” được ghi vào sổ kế toán nào?`,
+        options: [
+          { key: 'A', text: 'Sổ cái TK PTKH, Sổ chi tiết Khách hàng X trả trước' },
+          { key: 'B', text: 'Sổ Nhật ký - Sổ cái, Sổ chi tiết Khách hàng X trả trước' },
+          { key: 'C', text: 'Sổ Nhật ký - Sổ cái, Sổ cái Khách hàng X trả trước' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 10,
+        type: 'single',
+        content: `Tại C.ty X (kế toán dồn tích, kỳ kế toán tháng), ngày 1/1/N có tài liệu sau: (đvt: trđ)
+TSĐK: 10.000; NPTĐK: 4.000
+Các nghiệp vụ kinh tế tài chính phát sinh trong kỳ:
+1. Xuất kho hàng hóa với giá vốn 1.000, giá bán 1.500, khách hàng thanh toán ngay bằng tiền mặt.
+2. Chuyển tiền gửi ngân hàng trả nợ người bán 100
+3. Trích khấu hao tài sản cố định cho bộ phận BH 20, bộ phận QLDN 20
+4. Tính lương phải trả cho nhân viên BH 20, nhân viên QLDN 30
+5. Chủ sở hữu góp vốn bổ sung bằng tiền mặt: 100
+Tổng TS trong kỳ biến động như thế nào?`,
+        options: [
+          { key: 'A', text: 'Giảm 460' },
+          { key: 'B', text: 'Giảm 9.540' },
+          { key: 'C', text: 'Tăng 10.460' },
+          { key: 'D', text: 'Tăng 460' }
+        ],
+        answer: 'D',
+        explanation: `Biến động TS = (-1.000 + 1.500) - 100 - (20 + 20) + 0 + 100 = +460 (Tăng 460).`
+      },
+      {
+        id: 11,
+        type: 'single',
+        content: `Tại C.ty Mai Linh (kế toán dồn tích, kỳ kế toán tháng, đvt: trđ), tháng 1/N có các nghiệp vụ KT-TC sau:
+1/ Xuất kho HH đem bán với giá vốn 1.000, giá bán 1.500, khách hàng đã chuyển khoản thanh toán
+2/ Chi phí vận chuyển hàng đi bán là 20 đã thanh toán bằng tiền mặt
+3/ Chuyển tiền gửi ngân hàng trả nợ người bán 100
+4/ Trích khấu hao tài sản cố định cho bộ phận bán hàng 20, bộ phận QLDN 30
+5/ Tính lương phải trả cho nhân viên bán hàng 10, bộ phận QLDN 20
+6/ Kế toán trưởng của Mai Linh mua chứng khoán của C.ty X bằng tiền mặt 100
+Xác định kết quả kinh doanh của C.ty Mai Linh tháng 1/N`,
+        options: [
+          { key: 'A', text: '320' },
+          { key: 'B', text: '300' },
+          { key: 'C', text: '400' }
+        ],
+        answer: 'C',
+        explanation: `Thu nhập = 1.500. Chi phí = 1.000 + 20 + (20 + 30) + (10 + 20) = 1.100 (NV3 không phải chi phí; NV6 là giao dịch cá nhân của KTT không ghi nhận). KQKD = 1.500 - 1.100 = 400.`
+      },
+      {
+        id: 12,
+        type: 'single',
+        content: `Tại cty X (kỳ kế toán tháng, kế toán dồn tích, đơn vị tính: triệu đồng) có tình hình sau: Nguyên giá TSCĐ là 950, thời gian sử dụng ước tính là 5 năm, giá trị thanh lý thu hồi ước tính là 50. Giá trị khấu hao của TSCĐ trong kỳ là?`,
+        options: [
+          { key: 'A', text: '15' },
+          { key: 'B', text: '15,83' },
+          { key: 'C', text: '130' }
+        ],
+        answer: 'A',
+        explanation: `Kỳ kế toán tháng (5 năm = 60 tháng) → Khấu hao/tháng = (950 - 50) / 60 = 15 trđ.`
+      },
+      {
+        id: 13,
+        type: 'single',
+        content: `Nghiệp vụ làm TGNH giảm được phản ánh vào chứng từ kế toán nào?`,
+        options: [
+          { key: 'A', text: 'Giấy báo Có' },
+          { key: 'B', text: 'Phiếu chi' },
+          { key: 'C', text: 'Giấy đề nghị tạm ứng' },
+          { key: 'D', text: 'Giấy báo Nợ' }
+        ],
+        answer: 'D'
+      },
+      {
+        id: 14,
+        type: 'single',
+        content: `Tại C.ty C năm N, TK Phải trả phải nộp khác có số dư đầu kì 300 trđ, phát sinh bên Nợ 350 trđ, phát sinh bên Có 250 trđ. Xác định số dư TK này tại 31/12/N?`,
+        options: [
+          { key: 'A', text: '200 trđ' },
+          { key: 'B', text: '450 trđ' },
+          { key: 'C', text: '-200 trđ (ảnh mờ dấu)' }
+        ],
+        answer: 'A',
+        explanation: `TK Phải trả phải nộp khác thuộc nguồn vốn (dư Có) → Số dư cuối kỳ bên Có = 300 + 250 - 350 = 200 trđ.`
+      },
+      {
+        id: 15,
+        type: 'fill',
+        content: `Trích Sổ cái TK Doanh thu tài chính tháng 1/N của công ty ABC (kế toán dồn tích, kỳ kế toán tháng, đvt: trđ):
+- 10/1/N | (1) | TK đối ứng: TK PTK | Có: 500
+- 31/1/N | (2) | TK đối ứng: TK TGNH | Có: 300
+- 31/1/N | (3) | TK đối ứng: TK PTNB | Có: X1
+- 31/1/N | (4) | TK đối ứng: TK XĐKQHĐ | Nợ: X2
+Xác định X1 bằng bao nhiêu....?, X2 bằng bao nhiêu....? Biết rằng trong kỳ có phát sinh nghiệp vụ được hưởng chiết khấu thanh toán 2% (được trừ vào nợ phải trả), trên giá trị hợp đồng 500.`,
+        blanks: ['X1', 'X2'],
+        answer: [['10'], ['810']],
+        explanation: `Chiết khấu thanh toán được hưởng X1 = 2% × 500 = 10. Tổng kết chuyển sang TK XĐKQHĐ: X2 = 500 + 300 + 10 = 810.`
+      },
+      {
+        id: 16,
+        type: 'single',
+        content: `Bút toán Phân bổ chi phí công cụ dụng cụ thuộc loại bút toán nào?`,
+        options: [
+          { key: 'A', text: 'Ghi trong kỳ' },
+          { key: 'B', text: 'Ghi đầu kỳ' },
+          { key: 'C', text: 'Ghi cuối kỳ' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 17,
+        type: 'single',
+        content: `Căn cứ số liệu để lập Bảng cân đối kế toán là:`,
+        options: [
+          { key: 'A', text: 'Số liệu đã ghi chép trên các sổ tổng hợp' },
+          { key: 'B', text: 'Số dư cuối kì của các TK kế toán tại thời điểm lập' },
+          { key: 'C', text: 'Số dư đầu kỳ, số phát sinh trong kỳ, số dư cuối kỳ của các TK tổng hợp' }
+        ],
+        answer: 'B',
+        explanation: `Bảng cân đối kế toán được lập căn cứ vào số dư cuối kỳ của các TK kế toán (cả tổng hợp và chi tiết) tại thời điểm lập. (Lưu ý: ảnh gốc ghi tay chữ A, cần chọn B cho đúng bản chất).`
+      },
+      {
+        id: 18,
+        type: 'single',
+        content: `Căn cứ để phản ánh vào chỉ tiêu Doanh thu bán hàng trên Báo cáo kết quả hoạt động là:`,
+        options: [
+          { key: 'A', text: 'Số cộng phát sinh của TK Doanh thu bán hàng' },
+          { key: 'B', text: 'Số phát sinh của TK Doanh thu bán hàng' },
+          { key: 'C', text: 'Số dư của TK Doanh thu bán hàng' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 19,
+        type: 'multi',
+        content: `Nghiệp vụ nào được phản ánh ở bút toán ghi trong kỳ? (Chọn nhiều đáp án)`,
+        options: [
+          { key: 'A', text: 'Trả lương cho người lao động bằng TGNH 100 trđ' },
+          { key: 'B', text: 'Nộp thuế bằng chuyển khoản 100 trđ' },
+          { key: 'C', text: 'Tính lương phải trả nhân viên bán hàng 100 trđ' }
+        ],
+        answer: ['A', 'B'],
+        explanation: `Trả lương bằng TGNH và nộp thuế bằng chuyển khoản phát sinh khi thanh toán trong kỳ; tính lương phải trả là bút toán điều chỉnh/ghi cuối kỳ.`
+      },
+      {
+        id: 20,
+        type: 'single',
+        content: `Cổ đông C.ty cổ phần A bán cổ phần tại C.ty A cho C.ty B, trị giá 100 tỷ VND nhận thanh toán chuyển khoản. Giao dịch này được:`,
+        options: [
+          { key: 'A', text: 'Kế toán cả hai Cty đều ghi nhận' },
+          { key: 'B', text: 'Kế toán Cty A không ghi nhận, kế toán Cty B có ghi nhận' },
+          { key: 'C', text: 'Kế toán Cty A có ghi nhận, kế toán Cty B không ghi nhận' },
+          { key: 'D', text: 'Kế toán cả hai Cty đều không ghi nhận' }
+        ],
+        answer: 'B',
+        explanation: `Theo khái niệm đơn vị kế toán, việc chuyển nhượng cổ phần giữa cổ đông cá nhân với C.ty B không làm thay đổi vốn điều lệ của C.ty A (A không ghi nhận), còn C.ty B phát sinh khoản đầu tư tài chính nên B có ghi nhận.`
+      },
+      {
+        id: 21,
+        type: 'fill',
+        content: `Công ty ABC (tính giá hàng xuất kho theo phương pháp bình quân). Tháng 1/N, có tài liệu về hàng hóa M như sau (đvt: trđ):
+- Tồn kho đầu kỳ: 600kg, Đơn giá 0,15/kg.
+- Ngày 12/1, Mua nhập kho HH M, trị giá thực tế nhập kho 185
+- Ngày 21/1, Xuất kho 700kg HH M bán cho khách hàng
+- Ngày 30/1, Xuất kho 300kg hàng hóa M bán cho khách hàng
+Số lượng hàng hóa M nhập kho là:...? Biết, tổng trị giá HH M xuất kho là 275`,
+        blanks: ['Số lượng hàng hóa M nhập kho'],
+        answer: [['400']],
+        explanation: `Trị giá tồn ĐK = 600 × 0,15 = 90. Tổng trị giá ĐK + Nhập = 90 + 185 = 275. Tổng SL xuất = 700 + 300 = 1.000 kg có trị giá 275 = tổng trị giá hiện có → 600 + SL nhập = 1.000 → SL nhập = 400 kg.`
+      },
+      {
+        id: 22,
+        type: 'single',
+        content: `C.ty A (kế toán dồn tích, kỳ kế toán năm). Tháng 1/N, mua 1 TSCĐ hữu hình dùng ở cửa hàng: 500 trđ, dự kiến sử dụng trong 5 năm, khấu hao đường thẳng. Giá trị thanh lý thu hồi ước tính bằng 20 trđ. Năm N, C.ty A bỏ sót nghiệp vụ trích khấu hao TSCĐ ở bộ phận bán hàng. Điều này ảnh hưởng như thế nào đến các yếu tố trên Báo cáo tài chính năm N của C.ty A?`,
+        options: [
+          { key: 'A', text: 'TS ghi thừa 100 trđ, VCSH ghi thừa 100 trđ, CP ghi thiếu 100 trđ, KQ ghi thừa 100 trđ' },
+          { key: 'B', text: 'TS ghi thừa 96 trđ, VCSH ghi thừa 96 trđ, CP ghi thiếu 96 trđ, KQ ghi thừa 96 trđ' },
+          { key: 'C', text: 'TS ghi thiếu 96 trđ, VCSH ghi thiếu 96 trđ, CP ghi thừa 96 trđ, KQ ghi thiếu 96 trđ' }
+        ],
+        answer: 'B',
+        explanation: `Khấu hao năm N = (500 - 20) / 5 = 96 trđ. Bỏ sót khấu hao làm CP thiếu 96 → KQ thừa 96 → VCSH thừa 96 và TS thừa 96.`
+      },
+      {
+        id: 23,
+        type: 'fill',
+        content: `Tháng 7/N C.ty K (kế toán tiền, kỳ kế toán tháng, đv tính: triệu đồng) có các nghiệp vụ sau:
+1. Khách hàng thanh toán tiền hàng kỳ trước bằng tiền gửi ngân hàng 180
+2. Mua hàng hóa nhập kho trị giá 840, đã trả bằng TGNH 600
+3. Xuất bán số hàng hóa trên với giá bán 1200, khách hàng [đã trả bằng TG]NH 800
+4. Chi tiền quảng cáo 3 tháng bằng TGNH 75.
+5. Tiền lương phải trả cho nhân viên bán hàng [bị khuất]
+6. Trích Khấu hao TSCĐ dùng cho hoạt động [bị khuất]
+Kết quả hoạt động tháng 7/N của C.ty là ...?`,
+        blanks: ['Kết quả hoạt động tháng 7/N'],
+        answer: [['305']],
+        explanation: `Theo kế toán tiền: Thu nhập (tiền thu trong kỳ) = 180 + 800 = 980; Chi phí (tiền chi trong kỳ) = 600 + 75 = 675 (NV5 chưa trả tiền, NV6 khấu hao không chi tiền nên không ghi nhận). Kết quả = 980 - 675 = 305.`
+      },
+      {
+        id: 24,
+        type: 'single',
+        content: `Theo cách ghi chép, kế toán gồm những loại nào?`,
+        options: [
+          { key: 'A', text: 'Kế toán đơn và kế toán kép' },
+          { key: 'B', text: 'Kế toán tài chính và kế toán quản trị' },
+          { key: 'C', text: 'Kế toán tổng hợp và kế toán chi tiết' },
+          { key: 'D', text: 'Kế toán doanh nghiệp và kế toán công' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 25,
+        type: 'single',
+        content: `Khái niệm kỳ kế toán chỉ ra:`,
+        options: [
+          { key: 'A', text: 'Cả phạm vi kinh tế và phạm vi thời gian của thông tin kế toán' },
+          { key: 'B', text: 'Phạm vi kinh tế của thông tin kế toán' },
+          { key: 'C', text: 'Phạm vi thời gian của thông tin kế toán' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 26,
+        type: 'single',
+        content: `Khi ghi kép, một nghiệp vụ kinh tế phát sinh được ghi vào bao nhiêu TK kế toán tổng hợp?`,
+        options: [
+          { key: 'A', text: 'Ít nhất 3 TK' },
+          { key: 'B', text: 'Ít nhất 2 TK' },
+          { key: 'C', text: 'Chỉ ghi vào 2 TK' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 27,
+        type: 'single',
+        content: `Để phân loại 1 định khoản là giản đơn hay phức tạp thì căn cứ vào tiêu chí nào?`,
+        options: [
+          { key: 'A', text: 'Số lượng TK tổng hợp sử dụng' },
+          { key: 'B', text: 'Mức độ đơn giản hay phức tạp của nghiệp vụ phát sinh' },
+          { key: 'C', text: 'Mức độ giản đơn hay phức tạp của TK sử dụng' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 28,
+        type: 'single',
+        content: `Yếu tố “Phương thức thanh toán” là:`,
+        options: [
+          { key: 'A', text: 'Yếu tố bổ sung trên chứng từ' },
+          { key: 'B', text: 'Yếu tố bắt buộc trên chứng từ' },
+          { key: 'C', text: 'Không phải là yếu tố cần được phản ánh trên chứng từ' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 29,
+        type: 'single',
+        content: `Phân loại tài khoản theo công dụng thì TK Phải thu khách hàng thuộc loại nào?`,
+        options: [
+          { key: 'A', text: 'TK Quá trình hoạt động' },
+          { key: 'B', text: 'TK Tài sản' },
+          { key: 'C', text: 'TK Tạm thời' },
+          { key: 'D', text: 'Tài khoản chủ yếu' }
+        ],
+        answer: 'D'
+      },
+      {
+        id: 30,
+        type: 'single',
+        content: `Thông tin về TK Doanh thu chưa thực hiện: Số dư đầu kỳ: 1.500, Số phát sinh bên Nợ: 500, Số phát sinh bên Có: 1.500. Số dư cuối kỳ?`,
+        options: [
+          { key: 'A', text: 'Dư bên Có 500' },
+          { key: 'B', text: 'Dư bên Có 2.500' },
+          { key: 'C', text: 'Dư bên Nợ 500' },
+          { key: 'D', text: 'Dư bên Nợ 2.500' }
+        ],
+        answer: 'B',
+        explanation: `TK Doanh thu chưa thực hiện thuộc Nợ phải trả (dư Có) → Dư Có CK = 1.500 + 1.500 - 500 = 2.500.`
+      },
+      {
+        id: 31,
+        type: 'single',
+        content: `TK Hao mòn TSCĐ có kết cấu:`,
+        options: [
+          { key: 'A', text: 'Số dư ghi bên Nợ, SPS tăng ghi Nợ, SPS giảm ghi Có' },
+          { key: 'B', text: 'Số dư ghi bên Có, SPS tăng ghi Nợ, SPS giảm ghi Có' },
+          { key: 'C', text: 'Số dư ghi bên Có, SPS tăng ghi Có, SPS giảm ghi Nợ' }
+        ],
+        answer: 'C',
+        explanation: `TK Hao mòn TSCĐ là TK điều chỉnh giảm Tài sản nên có kết cấu ngược với TK Tài sản: số dư và SPS tăng ghi bên Có, SPS giảm ghi bên Nợ.`
+      },
+      {
+        id: 32,
+        type: 'fill',
+        content: `Tháng 1/N, Công ty X có tài liệu về hàng hóa A như sau (đơn vị tính: triệu đồng):
+- Tồn kho đầu kỳ: Số lượng 100 kg, số tiền 1.000.
+- Nhập kho trong kỳ: Ngày 3/1: 200 kg, đơn giá 10/kg; Ngày 4/1: 300 kg, đơn giá 12/kg.
+- Xuất kho trong kỳ: Ngày 10/1: 200 kg; Ngày 12/1: 100 kg.
+Trị giá gốc thực tế của hàng hóa A tồn kho theo phương pháp Nhập sau, Xuất trước là:....?`,
+        blanks: ['Trị giá gốc thực tế hàng hóa A tồn kho'],
+        answer: [['3000']],
+        explanation: `Tổng xuất 300 kg theo LIFO lấy hết lô nhập ngày 4/1 (300 kg × 12). Tồn kho cuối kỳ gồm: 100 kg ĐK (1.000) + 200 kg ngày 3/1 (200 × 10 = 2.000) = 3.000.`
+      },
+      {
+        id: 33,
+        type: 'single',
+        content: `Nguyên tắc nhất quán yêu cầu áp dụng thống nhất một chính sách kế toán với tất cả các đối tượng kế toán:`,
+        options: [
+          { key: 'A', text: 'Sai' },
+          { key: 'B', text: 'Đúng' }
+        ],
+        answer: 'A',
+        explanation: `Nguyên tắc nhất quán yêu cầu áp dụng thống nhất chính sách/phương pháp kế toán giữa các kỳ kế toán, không yêu cầu mọi đối tượng khác nhau phải dùng chung một chính sách.`
+      },
+      {
+        id: 34,
+        type: 'single',
+        content: `Nguyên tắc trọng yếu xung đột với nguyên tắc phù hợp:`,
+        options: [
+          { key: 'A', text: 'Đúng' },
+          { key: 'B', text: 'Sai' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 35,
+        type: 'single',
+        content: `Cơ sở số liệu để lập Bảng chi tiết số phát sinh là gì?`,
+        options: [
+          { key: 'A', text: 'Số dư đầu kỳ, số phát sinh trong kỳ, số dư cuối kỳ của tất cả các TK sử dụng trong kỳ' },
+          { key: 'B', text: 'Số dư đầu kỳ, số cộng phát sinh trong kỳ, số dư cuối kỳ của tất cả các TK chi tiết thuộc TK tổng hợp tương ứng' },
+          { key: 'C', text: 'Số dư đầu kỳ, số phát sinh trong kỳ, số dư cuối kỳ của tất cả các TK chi tiết sử dụng trong kỳ' },
+          { key: 'D', text: 'Số dư đầu kỳ, số cộng phát sinh trong kỳ, số dư cuối kỳ của tất cả các TK sử dụng trong kỳ' }
+        ],
+        answer: 'B',
+        explanation: `Bảng chi tiết số phát sinh lập cho từng TK tổng hợp căn cứ vào số dư đầu kỳ, số cộng phát sinh trong kỳ, số dư cuối kỳ của tất cả các TK chi tiết thuộc TK tổng hợp tương ứng. (Lưu ý: ảnh gốc ghi tay chữ C).`
+      },
+      {
+        id: 36,
+        type: 'single',
+        content: `Giao dịch “Kế toán trưởng của công ty X bán cổ phần của công ty X và thu bằng tiền mặt 200tr” sẽ:`,
+        options: [
+          { key: 'A', text: 'TS của đơn vị X tăng 200, TS khác của đơn vị X giảm 200' },
+          { key: 'B', text: 'Không ảnh hưởng đến đối tượng kế toán nào của đơn vị X' },
+          { key: 'C', text: 'TS của đơn vị X tăng 200, Thu nhập của đơn vị X tăng 200' }
+        ],
+        answer: 'B',
+        explanation: `Giao dịch cá nhân của kế toán trưởng, không thuộc phạm vi đơn vị kế toán X. (Lưu ý: trang 43–44 ghi tay nhầm C, đúng là B như trang 38).`
+      },
+      {
+        id: 37,
+        type: 'single',
+        content: `Nhận định nào sau đây là đúng?`,
+        options: [
+          { key: 'A', text: 'Tài sản ngắn hạn + Tài sản dài hạn = Nợ phải trả + Vốn chủ sở hữu' },
+          { key: 'B', text: 'Tài sản ngắn hạn + Nguyên giá TSCĐ - Hao mòn TSCĐ = Nợ phải trả + Vốn chủ sở hữu' },
+          { key: 'C', text: 'Tài sản ngắn hạn + Tài sản dài hạn - Người mua trả tiền trước = Nợ phải trả + Vốn chủ sở hữu' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 38,
+        type: 'single',
+        content: `Ngày 1/10/N C.ty A (kế toán dồn tích, kỳ kế toán quý), xuất kho công cụ dụng cụ phục vụ bán hàng, trị giá công cụ 28 triệu đồng, sử dụng trong 2 năm, giá trị công cụ dụng cụ được coi là trọng yếu. Tại thời điểm 31/12/N, kế toán định khoản như thế nào?`,
+        options: [
+          { key: 'A', text: 'Nợ TK Chi phí trả trước 3,5 trđ, Có TK Công cụ dụng cụ 3,5 trđ' },
+          { key: 'B', text: 'Nợ TK Chi phí bán hàng 14 trđ, Có TK Chi phí trả trước 14 trđ' },
+          { key: 'C', text: 'Nợ TK Chi phí bán hàng 3,5 trđ, Có TK Chi phí trả trước 3,5 trđ' }
+        ],
+        answer: 'C',
+        explanation: `2 năm = 8 quý → Phân bổ cho quý 4/N (từ 1/10 đến 31/12/N) = 28 / 8 = 3,5 trđ: Nợ TK Chi phí bán hàng 3,5 / Có TK Chi phí trả trước 3,5.`
+      },
+      {
+        id: 39,
+        type: 'single',
+        content: `Trong kế toán dồn tích, nghiệp vụ: “Xuất quỹ tiền mặt 10tr chi vận chuyển hàng đi bán” làm cho:`,
+        options: [
+          { key: 'A', text: 'TS giảm, TS khác tăng' },
+          { key: 'B', text: 'CP tăng, TS giảm' },
+          { key: 'C', text: 'TS giảm, NPT giảm' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 40,
+        type: 'single',
+        content: `Các yếu tố cơ bản của BCTC bao gồm:`,
+        options: [
+          { key: 'A', text: '5 yếu tố' },
+          { key: 'B', text: '4 yếu tố' },
+          { key: 'C', text: '6 yếu tố' }
+        ],
+        answer: 'A',
+        explanation: `5 yếu tố cơ bản của BCTC: Tài sản, Nợ phải trả, Vốn chủ sở hữu, Thu nhập, Chi phí.`
+      },
+      {
+        id: 41,
+        type: 'single',
+        content: `Loại nghiệp vụ làm cho Nợ phải trả tăng có thể dẫn đến:`,
+        options: [
+          { key: 'A', text: 'Tài sản giảm' },
+          { key: 'B', text: 'Vốn chủ sở hữu tăng' },
+          { key: 'C', text: 'Chi phí tăng' },
+          { key: 'D', text: 'Thu nhập tăng' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 42,
+        type: 'single',
+        content: `Loại nghiệp vụ làm cho Tài sản giảm có thể dẫn đến:`,
+        options: [
+          { key: 'A', text: 'Vốn chủ sở hữu tăng' },
+          { key: 'B', text: 'Thu nhập tăng' },
+          { key: 'C', text: 'Nợ phải trả tăng' },
+          { key: 'D', text: 'Phát sinh chi phí' }
+        ],
+        answer: 'D'
+      },
+      {
+        id: 43,
+        type: 'single',
+        content: `Tại C.ty A, trên Bảng cân đối kế toán ngày 31/12/N có số liệu: Tổng TS: 150 tỷ đồng; Hao mòn TSCĐ: 5 tỷ đồng; LNCPP = 0. Xác định số liệu dòng cộng, cột số dư cuối kỳ (Nợ hoặc Có) trên Bảng đối chiếu số phát sinh tài khoản C.ty A năm N?`,
+        options: [
+          { key: 'A', text: '150 tỷ đồng' },
+          { key: 'B', text: '155 tỷ đồng' },
+          { key: 'C', text: '145 tỷ đồng' }
+        ],
+        answer: 'B',
+        explanation: `Hao mòn TSCĐ (5 tỷ) có số dư Có nhưng ghi âm bên Tài sản trên Bảng CĐKT → Khi lên Bảng đối chiếu số phát sinh (không bù trừ), tổng cột Dư cuối kỳ Nợ = tổng Dư cuối kỳ Có = 150 + 5 = 155 tỷ đồng. (Lưu ý: ảnh gốc ghi tay nhầm A).`
+      },
+      {
+        id: 44,
+        type: 'single',
+        content: `Tại C.ty X (kế toán dồn tích, kỳ kế toán tháng), ngày 1/1/N có tài liệu sau: (đvt: trđ)
+TSĐK: 10.000; NPTĐK: 4.000
+Các nghiệp vụ kinh tế tài chính phát sinh trong kỳ:
+1. Xuất kho hàng hóa với giá vốn 1.000, giá bán 1.500, khách hàng thanh toán ngay bằng tiền mặt.
+2. Chuyển tiền gửi ngân hàng trả nợ người bán 100
+3. Trích khấu hao tài sản cố định cho bộ phận BH 20, bộ phận QLDN 20
+4. Tính lương phải trả cho nhân viên BH 20, nhân viên QLDN 30
+5. Chủ sở hữu góp vốn bổ sung bằng tiền mặt: 100
+Xác định tổng TS và tổng NPT trong kỳ biến động lần lượt là:`,
+        options: [
+          { key: 'A', text: 'Tổng TS tăng 10.460, Tổng NPT tăng 3.950' },
+          { key: 'B', text: 'Tổng TS tăng 460, Tổng NPT giảm 50' },
+          { key: 'C', text: 'Tổng TS tăng 460, Tổng NPT tăng 50' },
+          { key: 'D', text: 'Tổng TS giảm 460, Tổng NPT tăng 50' }
+        ],
+        answer: 'B',
+        explanation: `TS biến động = +500 - 100 - 40 + 100 = +460 (tăng 460). NPT biến động = -100 + 50 = -50 (giảm 50).`
+      },
+      {
+        id: 45,
+        type: 'single',
+        content: `Tại C.ty Mai Linh (kế toán dồn tích, kỳ kế toán tháng, đvt: trđ), tháng 1/N có các nghiệp vụ KT-TC sau:
+1/ Xuất kho HH đem bán với giá vốn 1.000, giá bán 1.500, khách hàng đã chuyển khoản thanh toán
+2/ Chi phí vận chuyển hàng đi bán là 20 đã thanh toán bằng tiền mặt
+3/ Chuyển tiền gửi ngân hàng trả nợ người bán 100
+4/ Trích khấu hao tài sản cố định cho bộ phận bán hàng 20, bộ phận QLDN 30
+5/ Tính lương phải trả cho nhân viên bán hàng 10, bộ phận QLDN 20
+6/ Kế toán trưởng của Mai Linh mua chứng khoán của C.ty X bằng tiền mặt 100
+Xác định Chi phí trong kỳ của C.ty Mai Linh?`,
+        options: [
+          { key: 'A', text: '1.200' },
+          { key: 'B', text: '1.180' },
+          { key: 'C', text: '1.100' }
+        ],
+        answer: 'C',
+        explanation: `Chi phí trong kỳ = 1.000 (GVHB) + 20 (vận chuyển) + 50 (khấu hao) + 30 (lương) = 1.100.`
+      },
+      {
+        id: 46,
+        type: 'fill',
+        content: `Tháng 3/N, Công ty A (tính đơn giá xuất kho theo phương pháp FIFO, đvt: trđ), có tài liệu về hàng hóa X như sau:
+- Tồn kho đầu kỳ: 1.000kg, đơn giá 3trđ/kg
+- Trong kỳ, Xuất kho 1.800kg; tổng trị giá hàng xuất trong kỳ là 9.600.
+- Tồn kho cuối kỳ 1.200kg.
+Xác định số lượng hàng hóa X nhập kho là:...? đơn giá hàng hóa X nhập kho là:...?`,
+        blanks: ['Số lượng nhập kho', 'Đơn giá nhập kho'],
+        answer: [['2000'], ['8,25']],
+        explanation: `SL nhập = 1.800 + 1.200 - 1.000 = 2.000 kg. Theo FIFO: 1.000×3 + 800×Đơn giá nhập = 9.600 → Đơn giá nhập = (9.600 - 3.000) / 800 = 8,25 trđ/kg.`
+      },
+      {
+        id: 47,
+        type: 'single',
+        content: `Nguyên tắc trọng yếu dựa trên cơ sở yêu cầu nào đối với thông tin kế toán?`,
+        options: [
+          { key: 'A', text: 'Yêu cầu về tính so sánh được' },
+          { key: 'B', text: 'Yêu cầu về tính trung thực' },
+          { key: 'C', text: 'Yêu cầu về tính thẩm định' },
+          { key: 'D', text: 'Yêu cầu về tính hiệu quả' }
+        ],
+        answer: 'D'
+      },
+      {
+        id: 48,
+        type: 'single',
+        content: `Nguyên tắc phù hợp là hệ quả của nguyên tắc nào?`,
+        options: [
+          { key: 'A', text: 'Không có nguyên tắc nào' },
+          { key: 'B', text: 'Nguyên tắc trọng yếu' },
+          { key: 'C', text: 'Nguyên tắc kế toán tiền' },
+          { key: 'D', text: 'Nguyên tắc kế toán dồn tích' }
+        ],
+        answer: 'D'
+      },
+      {
+        id: 49,
+        type: 'multi',
+        content: `Trường hợp nào được ghi nhận là chi phí trên BCTC trong điều kiện kế toán dồn tích? (Chọn nhiều đáp án)`,
+        options: [
+          { key: 'A', text: 'Hàng được biếu tặng' },
+          { key: 'B', text: 'Hàng mua về xuất bán ngay không qua kho' },
+          { key: 'C', text: 'Hàng mua về nhập kho' },
+          { key: 'D', text: 'Sản phẩm sản xuất thử không bán được' }
+        ],
+        answer: ['B', 'D']
+      },
+      {
+        id: 50,
+        type: 'single',
+        content: `Trong tháng 3/N C.ty BAN MAI (kế toán dồn tích, đơn vị tính: triệu đồng, phương pháp bình quân gia quyền, hình thức kế toán Nhật ký chung) có số lượng hàng hóa A tồn đầu kỳ: 1.000 kg, đơn giá 3. Trong kỳ nhập kho 2.000 kg, giá mua trên hóa đơn 3,1; chi phí vận chuyển 400. Tồn cuối kỳ 1.200 kg, trị giá 3.840. Sổ kế toán nào cho biết thông tin về hàng hóa A?`,
+        options: [
+          { key: 'A', text: 'Sổ chi tiết hàng hóa A' },
+          { key: 'B', text: 'Sổ Nhật ký chung' },
+          { key: 'C', text: 'Sổ cái TK Hàng hóa' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 51,
+        type: 'single',
+        content: `Ngày 10/1/N, C.ty A (kế toán dồn tích, đv tính: trđ) chuyển khoản trả nợ tiền mua hàng kỳ trước cho công ty B: 200. Kế toán C.ty A đã ghi sổ nghiệp vụ này theo định khoản: Nợ TK PTNB 100 trđ / Có TK TGNH 100 trđ. Sai sót này được phát hiện sau khi cộng sổ kế toán. Sử dụng cách chữa sổ theo phương pháp nào?`,
+        options: [
+          { key: 'A', text: 'Phương pháp ghi bổ sung' },
+          { key: 'B', text: 'Phương pháp ghi số âm' },
+          { key: 'C', text: 'Phương pháp cải chính' }
+        ],
+        answer: 'A',
+        explanation: `Ghi đúng quan hệ đối ứng nhưng số tiền ghi nhỏ hơn số thực tế → Phương pháp ghi bổ sung.`
+      },
+      {
+        id: 52,
+        type: 'single',
+        content: `“Trong quá trình thu nhận, xử lý và cung cấp thông tin, kế toán phải có sự tách biệt giữa các đơn vị kế toán với nhau” là nội dung của khái niệm nào?`,
+        options: [
+          { key: 'A', text: 'Khái niệm kỳ kế toán' },
+          { key: 'B', text: 'Khái niệm thước đo tiền tệ' },
+          { key: 'C', text: 'Khái niệm đơn vị kế toán' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 53,
+        type: 'single',
+        content: `Kỳ kế toán năm có nhất thiết trùng năm dương lịch không?`,
+        options: [
+          { key: 'A', text: 'Không' },
+          { key: 'B', text: 'Có' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 54,
+        type: 'single',
+        content: `Kết quả kinh doanh được xác định bằng công thức nào dưới đây:`,
+        options: [
+          { key: 'A', text: 'KQ = VCSH cuối kỳ - VCSH đầu kỳ - VCSH tăng trực tiếp - VCSH giảm trực tiếp' },
+          { key: 'B', text: 'KQ = VCSH cuối kỳ - VCSH đầu kỳ + VCSH tăng trực tiếp - VCSH giảm trực tiếp' },
+          { key: 'C', text: 'KQ = VCSH cuối kỳ - VCSH đầu kỳ - VCSH tăng trực tiếp + VCSH giảm trực tiếp' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 55,
+        type: 'single',
+        content: `Trong kế toán dồn tích, sự kiện nào sau đây không làm phát sinh chi phí?`,
+        options: [
+          { key: 'A', text: 'Đơn vị nộp phạt do vi phạm hợp đồng kinh tế kỳ trước: 50 trđ' },
+          { key: 'B', text: 'Đơn vị tính lương cho nhân viên trong kỳ: 50 trđ' },
+          { key: 'C', text: 'Đơn vị vi phạm hợp đồng kinh tế trong kỳ nhưng chưa trả: 50 trđ' }
+        ],
+        answer: 'A',
+        explanation: `Khoản phạt kỳ trước đã ghi nhận chi phí ở kỳ trước; kỳ này nộp tiền chỉ làm giảm Nợ phải trả và giảm Tiền.`
+      },
+      {
+        id: 56,
+        type: 'single',
+        content: `Chỉ tiêu hao mòn tài sản cố định được trình bày là yếu tố nào của BCTC:`,
+        options: [
+          { key: 'A', text: 'Tài sản' },
+          { key: 'B', text: 'Chi phí' },
+          { key: 'C', text: 'Nợ phải trả' }
+        ],
+        answer: 'A',
+        explanation: `Hao mòn TSCĐ là chỉ tiêu điều chỉnh giảm Tài sản, trình bày âm ở phần Tài sản trên Bảng cân đối kế toán.`
+      },
+      {
+        id: 57,
+        type: 'single',
+        content: `Vốn chủ sở hữu giảm gián tiếp khi nào?`,
+        options: [
+          { key: 'A', text: 'Chủ sở hữu rút vốn' },
+          { key: 'B', text: 'Chủ sở hữu góp vốn' },
+          { key: 'C', text: 'Chi phí tăng' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 58,
+        type: 'single',
+        content: `Một trong những điều kiện để ghi nhận là tài sản trên BCTC là:`,
+        options: [
+          { key: 'A', text: 'Không tạo ra lợi ích kinh tế cho đơn vị' },
+          { key: 'B', text: 'Tạo ra lợi ích kinh tế ngay trong kỳ hiện tại' },
+          { key: 'C', text: 'Tạo ra lợi ích kinh tế trong tương lai một cách tương đối chắc chắn' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 59,
+        type: 'single',
+        content: `Trong kế toán tiền, sự kiện nào sau đây được ghi nhận là thu nhập?`,
+        options: [
+          { key: 'A', text: 'Đối tác vi phạm hợp đồng kinh tế và chịu phạt nhưng đơn vị cho nợ đến kỳ sau: 500 trđ' },
+          { key: 'B', text: 'Đơn vị nhận được khoản tiền ứng trước của khách hàng: 500 trđ' },
+          { key: 'C', text: 'Đơn vị bán hàng hoá cho khách hàng chưa thu tiền: 500 trđ' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 60,
+        type: 'single',
+        content: `Nghiệp vụ “Chuyển đổi trái phiếu thành cổ phiếu” làm cho:`,
+        options: [
+          { key: 'A', text: 'NPT giảm, TS giảm' },
+          { key: 'B', text: 'NPT giảm, VCSH tăng' },
+          { key: 'C', text: 'NPT giảm, NPT khác tăng' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 61,
+        type: 'single',
+        content: `Trong kế toán dồn tích, nghiệp vụ: “Tính lương cho nhân viên bán hàng trong kỳ” làm cho:`,
+        options: [
+          { key: 'A', text: 'NPT tăng, CP tăng' },
+          { key: 'B', text: 'NPT tăng, TS giảm' },
+          { key: 'C', text: 'TS giảm, CP tăng' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 62,
+        type: 'single',
+        content: `Trong kế toán dồn tích, sự kiện nào sau đây làm phát sinh chi phí?`,
+        options: [
+          { key: 'A', text: 'Đơn vị mua văn phòng phẩm về nhập kho: 10 trđ' },
+          { key: 'B', text: 'Đơn vị mua hàng hoá chưa trả tiền cho người bán: 500 trđ' },
+          { key: 'C', text: 'Đơn vị mua văn phòng phẩm về sử dụng hết cho hoạt động bán hàng: 10 trđ' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 63,
+        type: 'fill',
+        content: `Tại C.ty X (kế toán dồn tích, kỳ kế toán tháng, đvt: trđ), tháng 1/N có tài liệu sau:
+1. Xuất kho hàng hóa với giá vốn 1.000, giá bán 1.500, khách hàng thanh toán ngay bằng tiền mặt.
+2. Chuyển tiền gửi ngân hàng trả nợ người bán 100
+3. Trích khấu hao tài sản cố định ở bộ phận BH: 20, bộ phận QLDN: 20
+4. Tính lương phải trả cho nhân viên BH: 20, nhân viên QLDN: 30
+5. Chủ sở hữu góp vốn bổ sung bằng tiền mặt: 100
+Thu nhập phát sinh trong kỳ của đơn vị là:...? chi phí phát sinh trong kỳ của đơn vị là:...?`,
+        blanks: ['Thu nhập phát sinh trong kỳ', 'Chi phí phát sinh trong kỳ'],
+        answer: [['1500'], ['1090']],
+        explanation: `Thu nhập = 1.500 (NV5 góp vốn của CSH không phải thu nhập — lưu ý ảnh gốc gõ nhầm 1600). Chi phí = 1.000 + 20 + 20 + 20 + 30 = 1.090.`
+      },
+      {
+        id: 64,
+        type: 'single',
+        content: `Hình thức kế toán không cần lập Bảng đối chiếu số phát sinh là:`,
+        options: [
+          { key: 'A', text: 'Hình thức Nhật ký chung' },
+          { key: 'B', text: 'Hình thức Nhật ký - Sổ cái' },
+          { key: 'C', text: 'Hình thức Chứng từ ghi sổ' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 65,
+        type: 'multi',
+        content: `Trong kế toán tiền, giao dịch nào không được ghi nhận là thu nhập? (Chọn nhiều đáp án)`,
+        options: [
+          { key: 'A', text: 'Bán hàng hoá cho khách hàng chưa thu tiền: 500 trđ' },
+          { key: 'B', text: 'Đơn vị trích khấu hao TSCĐ trong kỳ: 500 trđ' },
+          { key: 'C', text: 'Đơn vị nhận tiền ứng trước của khách hàng: 50 trđ' }
+        ],
+        answer: ['A', 'B']
+      },
+      {
+        id: 66,
+        type: 'fill',
+        content: `Tháng 3/N, Công ty A (tính đơn giá xuất kho theo phương pháp bình quân gia quyền, đvt: trđ), có tài liệu về hàng hóa P như sau:
+- Tồn kho đầu kỳ: Số lượng: X1, Đơn giá X2
+- Trong kỳ: Nhập kho 2.000kg, đơn giá 6,5trđ/kg
+- Xuất kho 1.800kg; tổng trị giá hàng xuất là 9.600
+- Tồn kho cuối kỳ 1.200kg, trị giá hàng tồn kho cuối kỳ 6.400
+Xác định X1 là:...? X2 là:...?`,
+        blanks: ['X1', 'X2'],
+        answer: [['1000'], ['3']],
+        explanation: `X1 = 1.800 + 1.200 - 2.000 = 1.000 kg. Tổng trị giá ĐK + Nhập = 9.600 + 6.400 = 16.000 → 1.000×X2 + 2.000×6,5 = 16.000 → X2 = 3.`
+      },
+      {
+        id: 67,
+        type: 'single',
+        content: `Công ty T có tài liệu kế toán tại ngày 31/3/2021 sau: (ĐVT: triệu đồng)
+- Giá vốn hàng xuất bán: 600; Doanh thu bán hàng: X; Chi phí bán hàng: 200; Chi phí quản lý DN: 250.
+Trong quý 1/2021, tài sản của công ty tăng 600, nợ phải trả tăng 400, cổ đông góp vốn 250. Dựa vào tài liệu đã cho, cho biết bút toán nào phản ánh đúng doanh thu bán hàng của Công ty T?`,
+        options: [
+          { key: 'A', text: 'Nợ TK Doanh thu bán hàng 1.500 / Có TK Xác định kết quả kinh doanh 1.500' },
+          { key: 'B', text: 'Nợ TK Doanh thu bán hàng 1.000 / Có TK Xác định kết quả kinh doanh 1.000' },
+          { key: 'C', text: 'Nợ TK Doanh thu bán hàng 1.050 / Có TK Xác định kết quả kinh doanh 1.050' }
+        ],
+        answer: 'B',
+        explanation: `ΔVCSH = ΔTS - ΔNPT = 600 - 400 = +200. Mà ΔVCSH = Góp vốn (250) + KQ → KQ = -50. Tổng CP = 600 + 200 + 250 = 1.050 → Doanh thu X = 1.050 - 50 = 1.000.`
+      },
+      {
+        id: 68,
+        type: 'single',
+        content: `Giá gốc của TSCĐ sau ghi nhận ban đầu được xác định như thế nào?`,
+        options: [
+          { key: 'A', text: 'Theo Giá trị còn lại = Nguyên giá - Giá trị hao mòn lũy kế' },
+          { key: 'B', text: 'Theo Trị giá thực tế = Giá mua + Chi phí vận chuyển bốc dỡ' },
+          { key: 'C', text: 'Theo Giá trị còn lại = Nguyên giá - Giá trị hao mòn' },
+          { key: 'D', text: 'Theo Nguyên giá = Giá mua + Chi phí vận chuyển lắp đặt chạy thử...' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 69,
+        type: 'single',
+        content: `Nghiệp vụ: “Mua hàng hóa nhập kho thanh toán ngay bằng tiền chuyển khoản: 200 trđ” được kế toán sử dụng chứng từ nào để phản ánh?`,
+        options: [
+          { key: 'A', text: 'Hóa đơn, Phiếu chi, Phiếu nhập kho' },
+          { key: 'B', text: 'Hóa đơn, Giấy báo Có của Ngân hàng, Phiếu nhập kho' },
+          { key: 'C', text: 'Hóa đơn, Phiếu nhập kho, Giấy báo Nợ của Ngân hàng' }
+        ],
+        answer: 'C',
+        explanation: `Thanh toán chuyển khoản làm TGNH giảm nên dùng Giấy báo Nợ của Ngân hàng. (Lưu ý: ảnh trang 59 ghi tay nhầm B, trang 82 đã tích đúng C).`
+      },
+      {
+        id: 70,
+        type: 'single',
+        content: `Phương pháp kế toán nào được sử dụng để xử lý và hệ thống hóa thông tin về nghiệp vụ kinh tế phát sinh?`,
+        options: [
+          { key: 'A', text: 'Phương pháp tổng hợp - cân đối kế toán' },
+          { key: 'B', text: 'Phương pháp tài khoản kế toán' },
+          { key: 'C', text: 'Phương pháp chứng từ kế toán' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 71,
+        type: 'single',
+        content: `Đối với tài sản, loại giá nào là loại giá được thỏa thuận, thống nhất giữa các bên tham gia trao đổi trên thị trường?`,
+        options: [
+          { key: 'A', text: 'Giá trị hiện tại' },
+          { key: 'B', text: 'Giá hợp lý' },
+          { key: 'C', text: 'Giá gốc' },
+          { key: 'D', text: 'Giá thị trường' }
+        ],
+        answer: 'D',
+        explanation: `Theo giáo trình Nguyên lý kế toán: Giá thị trường là giá được thỏa thuận, thống nhất giữa các bên tham gia trao đổi trên thị trường (còn Giá hợp lý nhấn mạnh yếu tố giao dịch tự nguyện, đầy đủ hiểu biết, ngang giá).`
+      },
+      {
+        id: 72,
+        type: 'single',
+        content: `Cơ sở số liệu để lập Bảng đối chiếu số phát sinh là gì?`,
+        options: [
+          { key: 'A', text: 'Số dư đầu kỳ, số phát sinh trong kỳ, số dư cuối kỳ của tất cả các TK tổng hợp sử dụng trong kỳ' },
+          { key: 'B', text: 'Số dư đầu kỳ, số cộng phát sinh trong kỳ, số dư cuối kỳ của tất cả các TK tổng hợp sử dụng trong kỳ' },
+          { key: 'C', text: 'Số dư đầu kỳ, số cộng phát sinh trong kỳ, số dư cuối kỳ của tất cả các TK sử dụng trong kỳ' },
+          { key: 'D', text: 'Số dư đầu kỳ, số phát sinh trong kỳ, số dư cuối kỳ của tất cả các TK sử dụng trong kỳ' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 73,
+        type: 'single',
+        content: `Kế toán ra đời khi nào?`,
+        options: [
+          { key: 'A', text: 'Khi có nền sản xuất hàng hóa' },
+          { key: 'B', text: 'Trước khi có Hạch toán' },
+          { key: 'C', text: 'Khi có nền sản xuất xã hội' },
+          { key: 'D', text: 'Cùng với Hạch toán' }
+        ],
+        answer: 'A',
+        explanation: `Hạch toán ra đời khi có nền sản xuất xã hội; Kế toán ra đời khi có nền sản xuất hàng hóa (xuất hiện thước đo tiền tệ).`
+      },
+      {
+        id: 74,
+        type: 'single',
+        content: `Trong quy trình kế toán, sổ kế toán được sử dụng ở giai đoạn nào?`,
+        options: [
+          { key: 'A', text: 'Cung cấp thông tin' },
+          { key: 'B', text: 'Xử lý, hệ thống hóa thông tin' },
+          { key: 'C', text: 'Thu nhận thông tin' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 75,
+        type: 'single',
+        content: `Căn cứ trực tiếp để ghi sổ Nhật ký chung là gì?`,
+        options: [
+          { key: 'A', text: 'Chứng từ tổng hợp' },
+          { key: 'B', text: 'Chứng từ gốc' },
+          { key: 'C', text: 'Sổ Cái tài khoản' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 76,
+        type: 'single',
+        content: `Tài liệu trong sổ kế toán được sử dụng để:`,
+        options: [
+          { key: 'A', text: 'Cung cấp thông tin cho tất cả các đối tượng sử dụng thông tin kế toán' },
+          { key: 'B', text: 'Cung cấp thông tin lập báo cáo kế toán' },
+          { key: 'C', text: 'Cung cấp thông tin lập chứng từ kế toán' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 77,
+        type: 'multi',
+        content: `1/1/N Doanh nghiệp A (Kỳ kế toán năm, đ/v tính triệu đồng) mua thanh toán ngay bằng tiền mặt một công cụ dụng cụ trị giá 10, thời gian sử dụng 2 năm, và đưa thẳng vào bộ phận bán hàng. Xác định các dữ liệu cần bổ sung để nghiệp vụ được ghi nhận theo bút toán sau: Nợ TK CPBH 10 / Có TK TM 10 (Chọn nhiều đáp án)`,
+        options: [
+          { key: 'A', text: 'DN áp dụng nguyên tắc kế toán dồn tích và giá trị CCDC là không trọng yếu' },
+          { key: 'B', text: 'DN áp dụng nguyên tắc kế toán tiền mặt' },
+          { key: 'C', text: 'DN áp dụng nguyên tắc kế toán dồn tích và giá trị CCDC là trọng yếu' },
+          { key: 'D', text: 'DN áp dụng nguyên tắc kế toán tiền mặt và giá trị CCDC là không trọng yếu' }
+        ],
+        answer: ['A', 'B', 'D'],
+        altAnswers: [['A', 'B']],
+        explanation: `Nếu kế toán dồn tích + giá trị CCDC không trọng yếu → ghi nhận hết 1 lần vào CPBH (A). Nếu kế toán tiền mặt → chi tiền là ghi nhận CP luôn bất kể trọng yếu hay không (B; và D cũng thỏa mãn điều kiện tiền mặt).`
+      },
+      {
+        id: 78,
+        type: 'single',
+        content: `C.ty A (kỳ kế toán năm, kế toán dồn tích, đơn vị tính: triệu đồng). Tháng 2/N có nghiệp vụ: “Tính lương phải trả cho nhân viên bán hàng: 50”. Kế toán định khoản như thế nào?`,
+        options: [
+          { key: 'A', text: 'Nợ TK CPBH 50 / Có TK TM 50' },
+          { key: 'B', text: 'Nợ TK PTNLĐ 50 / Có TK TM 50' },
+          { key: 'C', text: 'Nợ TK CPBH 50 / Có TK PTNLĐ 50' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 79,
+        type: 'single',
+        content: `Chỉ tiêu Khách hàng ứng trước tiền hàng được phản ánh ở phần nào trên Bảng cân đối kế toán?`,
+        options: [
+          { key: 'A', text: 'Nguồn vốn' },
+          { key: 'B', text: 'Vốn chủ sở hữu' },
+          { key: 'C', text: 'Tài sản' }
+        ],
+        answer: 'A',
+        explanation: `Khách hàng ứng trước tiền hàng là khoản Nợ phải trả, phản ánh bên phần Nguồn vốn.`
+      },
+      {
+        id: 80,
+        type: 'single',
+        content: `Yếu tố nào sau đây không phải là yếu tố bắt buộc của chứng từ kế toán?`,
+        options: [
+          { key: 'A', text: 'Định khoản kế toán' },
+          { key: 'B', text: 'Tên, địa chỉ, chữ ký, dấu (nếu có) của các đơn vị, bộ phận, cá nhân liên quan đến nghiệp vụ kinh tế tài chính ghi trong chứng từ' },
+          { key: 'C', text: 'Nội dung nghiệp vụ kinh tế tài chính' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 81,
+        type: 'single',
+        content: `Các TK cung cấp số liệu để lập Báo cáo kết quả hoạt động bao gồm:`,
+        options: [
+          { key: 'A', text: 'TK phản ánh Thu nhập, Chi phí, Kết quả' },
+          { key: 'B', text: 'TK ghi đơn và TK ghi kép' },
+          { key: 'C', text: 'TK phản ánh Tài sản, TK phản ánh Nguồn vốn' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 82,
+        type: 'single',
+        content: `Phương pháp kế toán nào được sử dụng để thu nhận thông tin về nghiệp vụ kinh tế tài chính phát sinh?`,
+        options: [
+          { key: 'A', text: 'Phương pháp chứng từ kế toán' },
+          { key: 'B', text: 'Phương pháp tổng hợp - cân đối kế toán' },
+          { key: 'C', text: 'Phương pháp tài khoản kế toán' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 83,
+        type: 'single',
+        content: `Phương pháp nào sau đây là một trong các phương pháp tính khấu hao TSCĐ?`,
+        options: [
+          { key: 'A', text: 'Phương pháp nhập trước xuất trước' },
+          { key: 'B', text: 'Phương pháp đường thẳng' },
+          { key: 'C', text: 'Phương pháp đích danh' },
+          { key: 'D', text: 'Phương pháp nhập sau xuất trước' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 84,
+        type: 'single',
+        content: `Theo nội dung kinh tế TK Quỹ khen thưởng phúc lợi thuộc loại nào? Số dư ở bên nào?`,
+        options: [
+          { key: 'A', text: 'Loại TK Nguồn vốn, số dư bên Có' },
+          { key: 'B', text: 'Loại TK điều chỉnh giảm, số dư bên Có' },
+          { key: 'C', text: 'Loại TK Tài sản, số dư bên Nợ' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 85,
+        type: 'single',
+        content: `Phân loại tài khoản theo công dụng thì TK Tạm ứng thuộc loại nào?`,
+        options: [
+          { key: 'A', text: 'TK Tài sản' },
+          { key: 'B', text: 'TK chủ yếu' },
+          { key: 'C', text: 'TK Nguồn vốn' },
+          { key: 'D', text: 'TK Tạm thời' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 86,
+        type: 'multi',
+        content: `Bảng cân đối kế toán là báo cáo tài chính phản ánh tình hình tài chính của đơn vị kế toán: (Chọn nhiều đáp án)`,
+        options: [
+          { key: 'A', text: 'Tại một thời điểm bất kỳ' },
+          { key: 'B', text: 'Trong một kỳ kế toán' },
+          { key: 'C', text: 'Tại thời điểm lập Báo cáo tài chính' },
+          { key: 'D', text: 'Tại thời điểm cuối kỳ kế toán' }
+        ],
+        answer: ['C', 'D']
+      },
+      {
+        id: 87,
+        type: 'single',
+        content: `Theo thời gian và mức độ tài liệu, chứng từ kế toán bao gồm:`,
+        options: [
+          { key: 'A', text: 'Chứng từ bên trong và chứng từ bên ngoài.' },
+          { key: 'B', text: 'Chứng từ tiền tệ và chứng từ bán hàng.' },
+          { key: 'C', text: 'Chứng từ gốc và chứng từ tổng hợp.' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 88,
+        type: 'single',
+        content: `Bảng thanh toán tiền lương thuộc loại chứng từ nào?`,
+        options: [
+          { key: 'A', text: 'Chứng từ bên ngoài' },
+          { key: 'B', text: 'Chứng từ tổng hợp' },
+          { key: 'C', text: 'Chứng từ gốc' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 89,
+        type: 'fill',
+        content: `Có tài liệu kế toán Công ty SS quý 4/N (ĐVT: triệu đồng):
+TK Chi phí bán hàng:
+- Tiền lương nhân viên: 40
+- Khấu hao TSCĐ: 50
+- Chi phí công cụ dụng cụ: X
+Biết rằng Ngày 1/1/N Công ty SS đã xuất dùng một số công cụ dụng cụ trị giá 27 trđ, thời gian sử dụng ước tính 3 năm, kỳ kế toán quý. Tổng chi phí bán hàng trong kỳ là:...?`,
+        blanks: ['Tổng chi phí bán hàng trong kỳ'],
+        answer: [['92,25']],
+        explanation: `3 năm = 12 quý → Phân bổ CCDC mỗi quý: X = 27 / 12 = 2,25 trđ. Tổng CPBH quý 4/N = 40 + 50 + 2,25 = 92,25 trđ.`
+      },
+      {
+        id: 90,
+        type: 'multi',
+        content: `Sự kiện nào sau đây được ghi nhận là nghiệp vụ kinh tế - tài chính của đơn vị kế toán (đvt: trđ)? (Chọn nhiều đáp án)`,
+        options: [
+          { key: 'A', text: 'Khách hàng chuyển khoản thanh toán toàn bộ khoản nợ từ kỳ trước: 560' },
+          { key: 'B', text: 'Điều chỉnh kế hoạch doanh thu và lợi nhuận trong kì lên 4.000 và 1.500' },
+          { key: 'C', text: 'Tính lương phải trả người lao động trong kì: 300' },
+          { key: 'D', text: 'Kế toán trưởng đã bán 20.000 cổ phần, giá bán: 25.000đ/CP' }
+        ],
+        answer: ['A', 'C'],
+        explanation: `Điều chỉnh kế hoạch chưa phát sinh giao dịch thực tế; KTT bán cổ phần là giao dịch cá nhân → chỉ A và C là nghiệp vụ KT-TC của đơn vị.`
+      },
+      {
+        id: 91,
+        type: 'single',
+        content: `Tình hình tài chính của đơn vị kế toán được trình bày trên:`,
+        options: [
+          { key: 'A', text: 'Cả Bảng cân đối kế toán và Báo cáo kết quả hoạt động' },
+          { key: 'B', text: 'Bảng cân đối kế toán' },
+          { key: 'C', text: 'Báo cáo lưu chuyển tiền tệ' },
+          { key: 'D', text: 'Báo cáo kết quả hoạt động' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 92,
+        type: 'single',
+        content: `Báo cáo Tài chính không có đặc điểm nào sau đây:`,
+        options: [
+          { key: 'A', text: 'Báo cáo tài chính được công bố cho mọi đối tượng sử dụng thông tin' },
+          { key: 'B', text: 'Báo cáo tài chính cung cấp thông tin chi tiết' },
+          { key: 'C', text: 'Báo cáo tài chính có tính pháp lý cao' }
+        ],
+        answer: 'B',
+        explanation: `Báo cáo tài chính cung cấp thông tin tổng hợp (báo cáo kế toán quản trị mới cung cấp thông tin chi tiết).`
+      },
+      {
+        id: 93,
+        type: 'single',
+        content: `Trong kế toán dồn tích, nghiệp vụ “Thu tiền phạt 200tr bằng tiền mặt do đối tác vi phạm hợp đồng kinh tế từ kỳ trước” làm cho:`,
+        options: [
+          { key: 'A', text: 'TS tăng, NPT giảm' },
+          { key: 'B', text: 'TS tăng, TS khác giảm' },
+          { key: 'C', text: 'TS tăng, TN tăng' }
+        ],
+        answer: 'B',
+        explanation: `Thu nhập khác đã ghi nhận ở kỳ trước; kỳ này thu tiền mặt làm Tiền mặt tăng và Phải thu khác giảm → TS tăng, TS khác giảm.`
+      },
+      {
+        id: 94,
+        type: 'multi',
+        content: `Sự kiện nào sau đây không được ghi nhận là nghiệp vụ kinh tế - tài chính của đơn vị kế toán (đvt: trđ)? (Chọn nhiều đáp án)`,
+        options: [
+          { key: 'A', text: 'Kế toán trưởng đã bán 20.000 cổ phần, giá bán: 25.000đ/CP' },
+          { key: 'B', text: 'Khách hàng chuyển khoản thanh toán toàn bộ khoản nợ từ kỳ trước: 560' },
+          { key: 'C', text: 'Điều chỉnh kế hoạch doanh thu và lợi nhuận trong kỳ lên 4.000 và 1.500' },
+          { key: 'D', text: 'Tính lương phải trả người lao động trong kì: 300' }
+        ],
+        answer: ['A', 'C']
+      },
+      {
+        id: 95,
+        type: 'single',
+        content: `C.ty A, năm N có tài liệu sau (đvt: trđ): Giao dịch hoán đổi Nợ phải trả thành Vốn chủ sở hữu: 200 tương ứng với nghiệp vụ nào?`,
+        options: [
+          { key: 'A', text: 'Chủ sở hữu góp vốn bổ sung bằng TGNH: 200' },
+          { key: 'B', text: 'Chuyển đổi trái phiếu thành cổ phiếu: 200' },
+          { key: 'C', text: 'Chủ sở hữu góp vốn bổ sung bằng TM: 200' },
+          { key: 'D', text: 'Công bố trả cổ tức cho cổ đông bằng TM, nhưng chưa trả: 200' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 96,
+        type: 'single',
+        content: `Trong điều kiện giá cả hàng hóa biến động tăng, Lợi nhuận của phương pháp tính giá hàng xuất kho Nhập trước xuất trước so với phương pháp Nhập sau xuất trước là:`,
+        options: [
+          { key: 'A', text: 'Tùy trường hợp' },
+          { key: 'B', text: 'Cao hơn' },
+          { key: 'C', text: 'Thấp hơn' }
+        ],
+        answer: 'B',
+        explanation: `Khi giá tăng, FIFO cho giá vốn thấp hơn LIFO → Lợi nhuận cao hơn.`
+      },
+      {
+        id: 97,
+        type: 'fill',
+        content: `Công ty K (đvt: tỷ đồng), trên Sổ Nhật ký - Sổ cái ngày 31/12/N có số liệu: Cột Số tiền, dòng Số dư cuối kỳ: 600; Số dư cuối kỳ TK Hao mòn TSCĐ: 30; TK Lợi nhuận chưa phân phối có số dư cuối kỳ bên Nợ là 15.
+Xác định Tổng nguồn vốn của C.ty K phản ánh trên Bảng cân đối kế toán ngày 31/12/N là:...?`,
+        blanks: ['Tổng nguồn vốn trên Bảng CĐKT'],
+        answer: [['555']],
+        explanation: `Tổng số dư cuối kỳ trên Sổ NK-SC = 600. Khi lập Bảng CĐKT, TK Hao mòn TSCĐ (dư Có 30) ghi âm bên Tài sản và TK LNCPP (dư Nợ 15) ghi âm bên Nguồn vốn → Tổng Tài sản = Tổng Nguồn vốn = 600 - 30 - 15 = 555 tỷ đồng. (Lưu ý: ảnh trang 77 gõ nhầm 615).`
+      },
+      {
+        id: 98,
+        type: 'single',
+        content: `Trong kế toán dồn tích, nghiệp vụ “Xuất quỹ tiền mặt tài trợ cho sinh viên nghèo vượt khó 10tr” làm cho:`,
+        options: [
+          { key: 'A', text: 'TS giảm 10 trđ, NPT giảm 10 trđ' },
+          { key: 'B', text: 'TS giảm 10 trđ, VCSH giảm 10 trđ' },
+          { key: 'C', text: 'TS giảm 10 trđ, CP tăng 10 trđ' },
+          { key: 'D', text: 'TS giảm 10 trđ; NPT tăng 10 trđ' }
+        ],
+        answer: 'C',
+        explanation: `Chi tài trợ ghi tăng Chi phí khác 10, giảm Tiền mặt 10 (và gián tiếp làm VCSH giảm 10). Nếu câu hỏi chọn 1 phương án đúng nhất (như trang 97) chọn C; nếu chọn nhiều phương án (như trang 78) chọn B, C.`
+      },
+      {
+        id: 99,
+        type: 'fill',
+        content: `Tại DN M Tháng 1/N có tài liệu về Hàng hóa A như sau (ĐVT: trđ):
+- Tồn đầu kỳ: Số lượng 1.500 kg; Thành tiền 300
+- Ngày 15/1 mua và nhập kho: 2.000 kg; Thành tiền 470; chi phí vận chuyển hàng mua chi hộ bên bán 30
+- Ngày 25/1 xuất kho Hàng hóa A để bán; Trị giá hàng xuất kho tính theo phương pháp FIFO
+- Doanh thu ghi nhận 800
+- Tỷ lệ Lợi nhuận gộp trên Doanh thu là 33,125%
+Số lượng hàng hóa A xuất kho là:.....?`,
+        blanks: ['Số lượng hàng hóa A xuất kho'],
+        answer: [['2500']],
+        explanation: `Lãi gộp = 33,125% × 800 = 265 → GVHB = 800 - 265 = 535. Chi phí vận chuyển chi hộ bên bán (30) không tính vào giá gốc nhập → Đơn giá nhập 15/1 = 470 / 2.000 = 0,235. Theo FIFO: xuất 1.500 kg ĐK (300) + (535 - 300) / 0,235 = 1.000 kg → Tổng = 2.500 kg. (Lưu ý: ảnh trang 78 gõ nhầm 2.440 do cộng cả 30 chi hộ vào giá gốc).`
+      },
+      {
+        id: 100,
+        type: 'multi',
+        content: `Tại DN M Tháng 1/N có tài liệu về Hàng hóa A như sau (ĐVT: trđ):
+- Tồn đầu kỳ: Số lượng 1.500 kg; Thành tiền 300
+- Ngày 15/1 mua và nhập kho: 2.000 kg; Thành tiền 470; chi phí vận chuyển hàng mua chi hộ bên bán 30
+- Ngày 25/1 xuất kho X kg Hàng hóa A để bán với giá: 800, người mua đã nhận đủ hàng và chấp nhận thanh toán.
+1. Hãy xác định X biết Tỷ lệ Lợi nhuận gộp trên Doanh thu là 33,125% nếu Trị giá hàng xuất kho được tính theo phương pháp FIFO?
+2. Với khối lượng xuất kho xác định được ở trên, phương pháp nào sau đây cho kết quả tính Trị giá hàng xuất kho lớn hơn so với phương pháp FIFO? (Chọn nhiều đáp án)`,
+        options: [
+          { key: 'A', text: '1.000 kg; không có phương pháp nào thỏa mãn yêu cầu' },
+          { key: 'B', text: '2.500 kg; Phương pháp bình quân' },
+          { key: 'C', text: '2.440 kg; Phương pháp bình quân' },
+          { key: 'D', text: '2.500 kg; Phương pháp LIFO' }
+        ],
+        answer: ['B', 'D'],
+        explanation: `X = 2.500 kg (như Câu 99). Do giá nhập tăng (0,2 → 0,235), Trị giá xuất kho: LIFO (570) > Bình quân (550) > FIFO (535) → Cả B và D đều đúng.`
+      },
+      {
+        id: 101,
+        type: 'fill',
+        content: `Trích sổ cái tài khoản Xác định kết quả hoạt động tháng 12/N của công ty thương mại K (Đvt: Trđ):
+- (1) TK DTBH | Có: 8.000
+- (2) TK GVHXB | Nợ: A
+- (3) TK CPQLDN | Nợ: 1.800
+- (4) TK CPBH | Nợ: 1.400
+- (5) TK LNCPP | Nợ: B
+- Cộng | Nợ: xxx | Có: 8.000
+Biết lợi nhuận trong kỳ bằng 20% giá vốn hàng xuất bán. Xác định giá trị A: ...? B: ....?`,
+        blanks: ['Giá trị A', 'Giá trị B'],
+        answer: [['4000'], ['800']],
+        explanation: `Tổng Nợ = Tổng Có = 8.000 → A + 1.800 + 1.400 + B = 8.000 → A + B = 4.800. Do B = 20% A → 1,2A = 4.800 → A = 4.000; B = 800.`
+      },
+      {
+        id: 102,
+        type: 'single',
+        content: `Giá gốc là loại giá?`,
+        options: [
+          { key: 'A', text: 'Ghi nhận ban đầu của các đối tượng kế toán tại thời điểm chúng hình thành ở đơn vị' },
+          { key: 'B', text: 'Giá thỏa thuận giữa các bên tham gia thị trường tại thời điểm nhất định' },
+          { key: 'C', text: 'Giá giao dịch một cách tự nguyện giữa các bên có đầy đủ hiểu biết trong giao dịch ngang giá' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 103,
+        type: 'single',
+        content: `Yếu tố nào sau đây là yếu tố bắt buộc của chứng từ kế toán?`,
+        options: [
+          { key: 'A', text: 'Hình thức thanh toán' },
+          { key: 'B', text: 'Thời gian thanh toán' },
+          { key: 'C', text: 'Các đơn vị đo lường cần thiết' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 104,
+        type: 'single',
+        content: `Báo cáo kết quả hoạt động là Báo cáo tài chính phản ánh:`,
+        options: [
+          { key: 'A', text: 'Tình hình tài chính trong kỳ kế toán' },
+          { key: 'B', text: 'Tình hình hoạt động trong kỳ kế toán' },
+          { key: 'C', text: 'Tình hình tài chính và tình hình hoạt động trong 1 thời kỳ nhất định' },
+          { key: 'D', text: 'Tình hình hoạt động tại một thời điểm nhất định' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 105,
+        type: 'single',
+        content: `Bút toán kết chuyển chi phí được thực hiện vào thời điểm nào?`,
+        options: [
+          { key: 'A', text: 'Cuối kỳ kế toán' },
+          { key: 'B', text: 'Đầu kỳ kế toán' },
+          { key: 'C', text: 'Trong kỳ kế toán' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 106,
+        type: 'single',
+        content: `Giá gốc của hàng hóa mua ngoài nhập kho được xác định như thế nào?`,
+        options: [
+          { key: 'A', text: 'Giá gốc = Giá mua + Chi phí vận chuyển bốc dỡ + Các chi phí liên quan khác.' },
+          { key: 'B', text: 'Giá gốc = Giá mua + Chi phí vận chuyển lắp đặt chạy thử...' },
+          { key: 'C', text: 'Giá gốc = Giá hợp lý' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 107,
+        type: 'single',
+        content: `Phương pháp chứng từ kế toán là phương pháp kế toán sử dụng các chứng từ kế toán để:`,
+        options: [
+          { key: 'A', text: 'Xử lý và hệ thống hóa thông tin về các nghiệp vụ kinh tế tài chính' },
+          { key: 'B', text: 'Lập các báo cáo tài chính cung cấp thông tin cho các đối tượng sử dụng' },
+          { key: 'C', text: 'Thu nhận các nghiệp vụ kinh tế tài chính phát sinh của đơn vị.' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 108,
+        type: 'single',
+        content: `Quy trình kế toán gồm mấy bước?`,
+        options: [
+          { key: 'A', text: '5' },
+          { key: 'B', text: '3' },
+          { key: 'C', text: '2' },
+          { key: 'D', text: '4' }
+        ],
+        answer: 'B',
+        explanation: `3 bước: Thu nhận thông tin → Xử lý, hệ thống hóa thông tin → Cung cấp thông tin.`
+      },
+      {
+        id: 109,
+        type: 'single',
+        content: `“Thông tin kế toán phải được thu nhận, xử lý và cung cấp trên cơ sở các bằng chứng để chứng minh các nghiệp vụ KT - TC phát sinh và hoàn thành” là nội dung của nguyên tắc kế toán nào?`,
+        options: [
+          { key: 'A', text: 'Nguyên tắc nhất quán' },
+          { key: 'B', text: 'Nguyên tắc khách quan' },
+          { key: 'C', text: 'Nguyên tắc thận trọng' },
+          { key: 'D', text: 'Nguyên tắc phù hợp' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 110,
+        type: 'single',
+        content: `Kế toán sử dụng duy nhất thước đo tiền tệ?`,
+        options: [
+          { key: 'A', text: 'Đúng' },
+          { key: 'B', text: 'Sai' }
+        ],
+        answer: 'B',
+        explanation: `Kế toán sử dụng cả 3 loại thước đo (hiện vật, thời gian lao động, tiền tệ), trong đó tiền tệ là thước đo chủ yếu.`
+      },
+      {
+        id: 111,
+        type: 'single',
+        content: `Thông tin kế toán có đặc điểm gì?`,
+        options: [
+          { key: 'A', text: 'Định tính và quá khứ' },
+          { key: 'B', text: 'Định tính và dự đoán' },
+          { key: 'C', text: 'Định lượng và dự đoán' },
+          { key: 'D', text: 'Định lượng và quá khứ' }
+        ],
+        answer: 'D'
+      },
+      {
+        id: 112,
+        type: 'single',
+        content: `Sản phẩm của quy trình kế toán là:`,
+        options: [
+          { key: 'A', text: 'Các báo cáo tài chính' },
+          { key: 'B', text: 'Các báo cáo kế toán chi tiết' },
+          { key: 'C', text: 'Các báo cáo kế toán tổng hợp' },
+          { key: 'D', text: 'Các báo cáo kế toán' }
+        ],
+        answer: 'D'
+      },
+      {
+        id: 113,
+        type: 'single',
+        content: `Báo cáo tài chính phải căn cứ vào:`,
+        options: [
+          { key: 'A', text: 'Số liệu trên sổ kế toán sau khi đã khoá sổ' },
+          { key: 'B', text: 'Số liệu trên sổ kế toán khi chưa khóa sổ' },
+          { key: 'C', text: 'Số liệu trên chứng từ kế toán' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 114,
+        type: 'single',
+        content: `Tại C.ty X (kế toán dồn tích, đvt: triệu đồng), tháng 12/N có các sự kiện sau: Tính lương phải trả cho bộ phận bán hàng: 60. Kế toán đã ghi sổ theo bút toán Nợ TK CPQLDN: 60 / Có TK PTNLĐ: 60. Thời điểm phát hiện sai sót là trước khi cộng sổ kế toán. Kế toán C.ty X áp dụng phương pháp chữa sổ phù hợp là?`,
+        options: [
+          { key: 'A', text: 'Phương pháp ghi bổ sung' },
+          { key: 'B', text: 'Phương pháp ghi số âm' },
+          { key: 'C', text: 'Phương pháp cải chính' }
+        ],
+        answer: 'B',
+        explanation: `Ghi sai quan hệ đối ứng tài khoản (nhầm TK CPBH sang TK CPQLDN) → bắt buộc dùng Phương pháp ghi số âm (không được dùng cải chính hay ghi bổ sung).`
+      },
+      {
+        id: 115,
+        type: 'single',
+        content: `Sổ Nhật ký - Sổ cái thuộc loại sổ nào dưới đây?`,
+        options: [
+          { key: 'A', text: 'Sổ tổng hợp' },
+          { key: 'B', text: 'Sổ kết hợp kế toán tổng hợp và kế toán chi tiết' },
+          { key: 'C', text: 'Sổ chi tiết' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 116,
+        type: 'single',
+        content: `Theo hình thức kế toán Nhật ký chung, nghiệp vụ “Chuyển tiền gửi ngân hàng nộp thuế cho Nhà nước 100 triệu đồng” được ghi vào sổ kế toán nào?`,
+        options: [
+          { key: 'A', text: 'Sổ Nhật ký chung, sổ cái TK thuế phải nộp Nhà nước, sổ cái TK tiền gửi ngân hàng' },
+          { key: 'B', text: 'Sổ Nhật ký chung, sổ cái TK thuế phải nộp Nhà nước' },
+          { key: 'C', text: 'Sổ Nhật ký chung, sổ cái TK tiền gửi ngân hàng' },
+          { key: 'D', text: 'Sổ Nhật ký chung, sổ cái TK thuế phải nộp Nhà nước, sổ cái TK tiền gửi ngân hàng, sổ chi tiết Thuế phải nộp Nhà nước, sổ chi tiết Tiền gửi ngân hàng' }
+        ],
+        answer: 'D'
+      },
+      {
+        id: 117,
+        type: 'single',
+        content: `Tại C.ty X (kế toán dồn tích, kỳ kế toán tháng), ngày 1/1/N có tài liệu sau: (đvt: trđ)
+1. Xuất kho hàng hóa với giá vốn 1.000, giá bán 1.500, khách hàng thanh toán ngay bằng tiền mặt.
+2. Chuyển tiền gửi ngân hàng trả nợ người bán 100
+3. Trích khấu hao tài sản cố định cho bộ phận BH 20, bộ phận QLDN 20
+4. Tính lương phải trả cho nhân viên BH 20, nhân viên QLDN 30
+5. Chủ sở hữu góp vốn bổ sung bằng tiền mặt: 100
+Biết TS_CK: 10.460; NPT_CK: 3.950. Xác định TS_ĐK và NPT_ĐK lần lượt là?`,
+        options: [
+          { key: 'A', text: '10.000 và 3.950' },
+          { key: 'B', text: '10.000 và 4.000' },
+          { key: 'C', text: '10.460 và 3.950' },
+          { key: 'D', text: '460 và 50' }
+        ],
+        answer: 'B',
+        explanation: `Trong kỳ TS tăng 460 → TS_ĐK = 10.460 - 460 = 10.000. NPT giảm 50 → NPT_ĐK = 3.950 + 50 = 4.000.`
+      },
+      {
+        id: 118,
+        type: 'single',
+        content: `Tháng 7/N C.ty K (kế toán dồn tích) đã mua chịu của C.ty H 1 lô hàng hóa khối lượng 200 tấn, đơn giá mua là 1trđ/tấn. Chi phí vận chuyển lô hàng hóa trên K đã trả hộ H bằng tiền mặt 20trđ. Tháng 8/N, K chuyển khoản thanh toán cho H toàn bộ số tiền còn lại sau khi bù trừ khoản trả hộ. Các đối tượng kế toán cụ thể của C.ty K bị ảnh hưởng như thế nào tại thời điểm thanh toán cho người bán?`,
+        options: [
+          { key: 'A', text: 'PTNB giảm 200trđ, TGNH giảm 180trđ, PTK giảm 20 trđ' },
+          { key: 'B', text: 'PTNB giảm 200 trđ, TGNH tăng 180 trđ, PTK giảm 20 trđ' },
+          { key: 'C', text: 'PTNB tăng 200 trđ, TGNH tăng 180 trđ, PTK tăng 20 trđ' },
+          { key: 'D', text: 'PTNB tăng 200 trđ, TGNH giảm 180 trđ, PTK tăng 20 trđ' }
+        ],
+        answer: 'A',
+        explanation: `Bút toán thanh toán và bù trừ khoản trả hộ: Nợ TK PTNB 200 / Có TK PTK 20, Có TK TGNH 180.`
+      },
+      {
+        id: 119,
+        type: 'single',
+        content: `Trong kế toán dồn tích, nghiệp vụ: “Đơn vị bị phạt do vi phạm hợp đồng kinh tế trong kỳ 200 trđ nhưng chưa nộp phạt” làm cho:`,
+        options: [
+          { key: 'A', text: 'NPT tăng, CP giảm' },
+          { key: 'B', text: 'NPT tăng, CP tăng' },
+          { key: 'C', text: 'NPT tăng, TS giảm' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 120,
+        type: 'single',
+        content: `Trong kế toán dồn tích, nghiệp vụ “Bán chịu hàng hoá cho khách hàng với giá bán 900tr” làm cho:`,
+        options: [
+          { key: 'A', text: 'TS tăng 900 trđ, CP tăng 900 trđ' },
+          { key: 'B', text: 'TS tăng 900 trđ, TN tăng 900 trđ' },
+          { key: 'C', text: 'TS tăng 900 trđ, TS khác giảm 900 trđ' },
+          { key: 'D', text: 'TS tăng 900 trđ; NPT giảm 900 trđ' }
+        ],
+        answer: 'B'
+      },
+      {
+        id: 121,
+        type: 'single',
+        content: `Vốn chủ sở hữu tăng gián tiếp trong trường hợp nào?`,
+        options: [
+          { key: 'A', text: 'Chủ sở hữu rút vốn' },
+          { key: 'B', text: 'Chủ sở hữu góp thêm vốn bằng TM' },
+          { key: 'C', text: 'Thu nhập tăng' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 122,
+        type: 'single',
+        content: `Nghiệp vụ kinh tế tài chính là giao dịch:`,
+        options: [
+          { key: 'A', text: 'Đã xảy ra, lượng hóa được bằng tiền một cách đáng tin cậy và ảnh hưởng đến đối tượng kế toán của đơn vị' },
+          { key: 'B', text: 'Đã xảy ra và tiền tệ hoá được' },
+          { key: 'C', text: 'Đã xảy ra và có ảnh hưởng đến các bên liên quan của đơn vị kế toán' }
+        ],
+        answer: 'A'
+      },
+      {
+        id: 123,
+        type: 'single',
+        content: `Chi phí trong trường hợp đơn vị áp dụng nguyên tắc kế toán dồn tích được ghi nhận khi:`,
+        options: [
+          { key: 'A', text: 'Đã chi tiền' },
+          { key: 'B', text: 'Phù hợp với thu nhập và đã chi tiền' },
+          { key: 'C', text: 'Phù hợp với thu nhập' }
+        ],
+        answer: 'C'
+      },
+      {
+        id: 124,
+        type: 'single',
+        content: `Tại C.ty Sao Mai (kỳ kế toán tháng, kế toán dồn tích, đvt: trđ), tháng 1/N có các NVKTTC sau:
+1. Mua hàng hóa nhập kho, tổng giá mua là 220, đã trả cho người bán 110 bằng TGNH, số còn lại cam kết thanh toán trong tháng 2/N.
+2. Tính lương phải trả cho nhân viên bán hàng tháng 1/N là 30, trả ngay bằng tiền mặt: 10
+3. Chuyển khoản trả trước tiền quảng cáo 12 tháng năm N là 60.
+4. Xuất kho bán một nửa số hàng đã mua ở nghiệp vụ 1: giá bán 180, đã thu ngay bằng tiền mặt.
+5. Chủ sở hữu góp vốn bổ sung bằng TSCĐHH: 200
+Sự thay đổi trong kỳ của TS, NPT, VCSH là bao nhiêu?`,
+        options: [
+          { key: 'A', text: 'TS tăng 320, NPT tăng 130, VCSH tăng 190' },
+          { key: 'B', text: 'TS tăng 375, NPT tăng 140, VCSH tăng 235' },
+          { key: 'C', text: 'TS tăng 320, NPT tăng 130, VCSH tăng 200' },
+          { key: 'D', text: 'TS tăng 375, NPT tăng 140, VCSH tăng 200' }
+        ],
+        answer: 'B',
+        explanation: `Tính chi tiết: NV1 (TS +110, NPT +110); NV2 (TS -10, NPT +20, VCSH -30); NV3 phân bổ tháng 1 = 60/12 = 5 (TS -5, VCSH -5); NV4 (TS +180-110 = +70, VCSH +70); NV5 (TS +200, VCSH +200). Cộng chuẩn: TS tăng 365, NPT tăng 130, VCSH tăng 235. Đáp án B (375; 140; 235) khớp VCSH +235 (đề gốc lập phương án B quên trừ khoản trả lương ngay 10 bằng TM ở NV2).`
+      },
+      {
+        id: 125,
+        type: 'single',
+        content: `Ngày 27/12/N C.ty S thuê C.ty T bảo dưỡng một thiết bị sản xuất với tổng tiền thuê 15 trđ. Công việc sửa chữa hoàn thành trong hai ngày, C.ty S nghiệm thu ngay khi hoàn thành và chấp nhận thanh toán sau 5 ngày. Nếu C.ty T ghi nhận số tiền thuê này là doanh thu năm N thì C.ty T đã áp dụng nguyên tắc kế toán nào và cần thêm dữ liệu nào để ghi nhận như vậy?`,
+        options: [
+          { key: 'A', text: 'Kế toán tiền; C.ty S chấp nhận thanh toán sau 5 ngày' },
+          { key: 'B', text: 'Kế toán dồn tích; C.ty S chấp nhận thanh toán sau 5 ngày' },
+          { key: 'C', text: 'Kế toán dồn tích; Công việc hoàn thành trong hai ngày (27&28/12/N), C.ty S đã nghiệm thu và chấp nhận thanh toán 15 trđ sau 5 ngày' },
+          { key: 'D', text: 'Kế toán tiền; Công việc hoàn thành trong hai ngày (27&28/12/N), C.ty S đã nghiệm thu và chấp nhận thanh toán 15 trđ sau 5 ngày' }
+        ],
+        answer: 'C',
+        explanation: `C.ty T chưa thu tiền trong năm N nhưng vẫn ghi doanh thu năm N → áp dụng Kế toán dồn tích và dịch vụ đã hoàn thành, được nghiệm thu trong năm N. (Lưu ý: ảnh gốc ghi tay nhầm D).`
+      },
+      {
+        id: 126,
+        type: 'multi',
+        content: `Nghiệp vụ nào được phản ánh ở bút toán điều chỉnh? (Chọn nhiều đáp án)`,
+        options: [
+          { key: 'A', text: 'Xác định kết quả hoạt động trong kỳ' },
+          { key: 'B', text: 'Tính lương phải trả nhân viên bán hàng trong kỳ 100 trđ' },
+          { key: 'C', text: 'Trích khấu hao TSCĐ tính vào CPBH trong kỳ 100 trđ' }
+        ],
+        answer: ['B', 'C'],
+        explanation: `Tính lương phải trả (chi phí dồn tích) và trích khấu hao (phân bổ) là bút toán điều chỉnh cuối kỳ; xác định kết quả là bút toán kết chuyển/khóa sổ.`
+      },
+      {
+        id: 127,
+        type: 'single',
+        content: `C.ty A, năm N có tài liệu sau (đvt: trđ):
+- Nợ phải trả đầu kỳ: 1.500
+- Trong kỳ phát sinh nghiệp vụ hoán đổi Nợ phải trả thành Vốn chủ sở hữu trị giá 200. Ngoài ra, không phát sinh nghiệp vụ liên quan tới Nợ phải trả và Vốn chủ sở hữu.
+Biết: Lợi nhuận trong kỳ là 500; Tài sản cuối kỳ là 3.000.
+Xác định giá trị Tài sản đầu kỳ?`,
+        options: [
+          { key: 'A', text: '2.600' },
+          { key: 'B', text: '2.400' },
+          { key: 'C', text: '3.000' },
+          { key: 'D', text: '2.500' }
+        ],
+        answer: 'D',
+        explanation: `Hoán đổi NPT thành VCSH không làm đổi tổng Nguồn vốn. Lợi nhuận 500 làm VCSH (và tổng TS) tăng 500 → TS đầu kỳ = 3.000 - 500 = 2.500.`
+      },
+      {
+        id: 128,
+        type: 'single',
+        content: `Loại nghiệp vụ làm cho Nợ phải trả giảm có thể dẫn đến:`,
+        options: [
+          { key: 'A', text: 'Thu nhập tăng' },
+          { key: 'B', text: 'Chi phí tăng' },
+          { key: 'C', text: 'Vốn chủ sở hữu giảm' },
+          { key: 'D', text: 'Tài sản tăng' }
+        ],
+        answer: 'A',
+        explanation: `Ví dụ: kết chuyển Doanh thu chưa thực hiện sang Doanh thu trong kỳ làm Nợ phải trả giảm và Thu nhập tăng.`
+      },
+      {
+        id: 129,
+        type: 'fill',
+        content: `Tại C.ty G (hình thức kế toán Nhật ký chung, kỳ kế toán tháng, tính giá xuất kho theo phương pháp bình quân, đvt: trđ). Tháng 12/N có các tài liệu sau:
+- Tồn kho đầu kỳ Hàng hoá X: số lượng 2 tấn; đơn giá 30 trđ/tấn
+1/ Mua và nhập kho 20 tấn Hàng hoá X trị giá 600, chưa trả tiền cho người bán. Chi phí vận chuyển số hàng trên về kho trả bằng tiền mặt: 8,8
+2/ Xuất kho 16 tấn hàng hoá X bán cho khách hàng với đơn giá bán: 46 trđ/tấn, đã thanh toán ngay bằng tiền gửi ngân hàng.
+3/ Chi phí vận chuyển số hàng đem bán: 8 đã thanh toán bằng tiền mặt
+4/ Tiền lương phải trả cho bộ phận bán hàng là 20, cho bộ phận quản lý chung là 60.
+Yêu cầu: Xác định trị giá vốn hàng xuất kho là:...? trị giá vốn hàng bán là:...? Lợi nhuận trước thuế là:...?`,
+        blanks: ['Trị giá vốn hàng xuất kho', 'Trị giá vốn hàng bán', 'Lợi nhuận trước thuế'],
+        answer: [['486,4'], ['574,4', '486,4'], ['161,6']],
+        explanation: `Đơn giá BQ = (2×30 + 600 + 8,8) / (2 + 20) = 668,8 / 22 = 30,4. Trị giá vốn hàng xuất kho = 16 × 30,4 = 486,4. Doanh thu = 16 × 46 = 736. Tổng chi phí (GVHB + CPBH + CPQLDN) = 486,4 + 8 + 20 + 60 = 574,4 (đáp án trên màn hình điền 574,4 ở ô 2 theo nghĩa tổng chi phí/giá thành toàn bộ tiêu thụ; về chuẩn mực GVHB = 486,4). LNTT = 736 - 574,4 = 161,6.`
+      },
+      {
+        id: 130,
+        type: 'single',
+        content: `Nghiệp vụ “Khấu trừ vào lương thu hồi tạm ứng 10tr” làm cho:`,
+        options: [
+          { key: 'A', text: 'NPT giảm, CP tăng' },
+          { key: 'B', text: 'NPT giảm, TS giảm' },
+          { key: 'C', text: 'TS giảm, TS khác tăng' }
+        ],
+        answer: 'B',
+        explanation: `Nợ TK PTNLĐ 10 / Có TK Tạm ứng 10 → Nợ phải trả giảm, Tài sản giảm.`
+      },
+      {
+        id: 131,
+        type: 'single',
+        content: `Tại C.ty Minh Anh (kỳ kế toán tháng, kế toán dồn tích, đvt: trđ), tháng 12/N có các nghiệp vụ sau:
+1. Mua hàng hóa nhập kho, tổng giá mua là 320, chưa thanh toán cho người bán.
+2. Chuyển TGNH trả nợ người bán toàn bộ số tiền mua hàng ở nghiệp vụ 1, do thanh toán trước hạn nên C.ty được hưởng chiết khấu thanh toán 1%.
+3. Tính lương phải trả cho nhân viên bán hàng tháng 12/N là 30, trả ngay bằng tiền mặt: 10
+4. Chuyển khoản trả trước tiền quảng cáo 12 tháng đầu năm N+1 là 60.
+5. Xuất kho bán một nửa số hàng đã mua ở nghiệp vụ 1: giá bán 280, đã thu ngay bằng tiền mặt.
+6. Chủ sở hữu rút vốn bằng TM: 100
+Sự thay đổi trong kỳ của TS, NPT, VCSH là bao nhiêu?`,
+        options: [
+          { key: 'A', text: 'TS giảm 46,8; NPT tăng 20; VCSH giảm 100' },
+          { key: 'B', text: 'TS tăng 13,2; NPT tăng 20; VCSH giảm 100' },
+          { key: 'C', text: 'TS tăng 13,2; NPT tăng 20; VCSH giảm 6,8' },
+          { key: 'D', text: 'TS giảm 46,8; NPT tăng 30; VCSH tăng 16,8' }
+        ],
+        answer: 'C',
+        explanation: `NV1 (TS +320, NPT +320); NV2 CKTT 1% = 3,2 (TS -316,8, NPT -320, VCSH +3,2); NV3 (TS -10, NPT +20, VCSH -30); NV4 trả trước cho năm N+1 nên chưa tính CP tháng 12/N (TS 0); NV5 (TS +280-160 = +120, VCSH +120); NV6 (TS -100, VCSH -100). Tổng: TS tăng 13,2; NPT tăng 20; VCSH giảm 6,8.`
+      },
+      {
+        id: 132,
+        type: 'fill',
+        content: `Trích Sổ cái TK Xác định kết quả (kiểu 1 bên) năm N của C.ty S như sau (đvt: trđ):
+- Số tiền cột Nợ, tương ứng dòng TK Giá vốn HXB: 5.500 [một phần số liệu bị mờ trên ảnh gốc]
+- Số tiền cột Nợ, tương ứng dòng TK CP bán hàng: 500
+- Số tiền cột Nợ, tương ứng [dòng TK CP QLDN bị khuất trên ảnh gốc]
+Biết GVHB = 60% DTBH ... Xác định [Doanh thu và Lợi] nhuận năm N là:...?`,
+        blanks: ['Doanh thu năm N', 'Lợi nhuận năm N'],
+        answer: [['12000'], ['4800']],
+        explanation: `Ảnh gốc trang 108 bị che khuất một phần đề bài nên không đủ dữ kiện để kiểm chứng độc lập; ghi nhận nguyên trạng kết quả 12.000 và 4.800 hiển thị trên màn hình.`
+      }
+    ];
+
+    // =========================================================================
+    // 2. CHIA 132 CÂU THÀNH ĐÚNG 4 ĐỀ CỐ ĐỊNH (33 CÂU/ĐỀ, KHÔNG TRÙNG, CÂN BẰNG)
+    // =========================================================================
+    function buildFixedExams(questions) {
+      const fills = questions.filter((q) => q.type === 'fill');
+      const multis = questions.filter((q) => q.type === 'multi');
+      const singles = questions.filter((q) => q.type === 'single');
+
+      const buckets = [[], [], [], []];
+
+      // Phân bổ đều dạng điền đáp án (15 câu -> 4, 4, 4, 3)
+      fills.forEach((q, idx) => buckets[idx % 4].push(q));
+      // Phân bổ đều dạng chọn nhiều (11 câu -> 3, 3, 3, 2)
+      multis.forEach((q, idx) => buckets[idx % 4].push(q));
+      // Phân bổ dạng chọn 1 đáp án để mỗi đề đủ chính xác 33 câu
+      let sIdx = 0;
+      while (sIdx < singles.length) {
+        let placed = false;
+        for (let b = 0; b < 4 && sIdx < singles.length; b++) {
+          if (buckets[b].length < 33) {
+            buckets[b].push(singles[sIdx++]);
+            placed = true;
+          }
+        }
+        if (!placed) break;
+      }
+
+      // Sắp xếp lại theo ID gốc trong mỗi đề để dễ tra cứu
+      return buckets.map((list, idx) => {
+        const sorted = [...list].sort((a, b) => a.id - b.id);
+        return {
+          id: `de-${idx + 1}`,
+          title: `Đề số ${idx + 1}`,
+          subtitle: `Bộ đề cố định phần ${idx + 1}/4`,
+          questions: sorted,
+          stats: {
+            total: sorted.length,
+            single: sorted.filter((q) => q.type === 'single').length,
+            multi: sorted.filter((q) => q.type === 'multi').length,
+            fill: sorted.filter((q) => q.type === 'fill').length,
+          },
+        };
+      });
+    }
+
+    const EXAMS = buildFixedExams(RAW_QUESTIONS);
+    const STORAGE_KEY = 'nlkt_cbt_history_v1';
+
+    // =========================================================================
+    // 3. QUẢN LÝ LỊCH SỬ LOCALSTORAGE
+    // =========================================================================
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveExamHistory(examId, score10) {
+      if (!examId || !examId.startsWith('de-')) return;
+      try {
+        const history = loadHistory();
+        const prev = history[examId] || { attempts: 0, bestScore: 0, lastScore: 0 };
+        history[examId] = {
+          attempts: prev.attempts + 1,
+          bestScore: Math.max(prev.bestScore, score10),
+          lastScore: score10,
+          updatedAt: new Date().toISOString(),
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+      } catch (e) {
+        // Bỏ qua nếu trình duyệt chặn localStorage
+      }
+    }
+
+    // =========================================================================
+    // 4. CHUẨN HÓA & CHẤM ĐIỂM THÔNG MINH
+    // =========================================================================
+    function normalizeFillValue(raw) {
+      if (raw === null || raw === undefined) return '';
+      let s = String(raw).trim().toLowerCase();
+      if (!s) return '';
+
+      // Bỏ tiền tố gán biến như "x1 =", "x2:", "a =", "b ="
+      s = s.replace(/^(x1|x2|x|a|b|kq|đáp án)\s*[:=]\s*/i, '');
+
+      // Bỏ các đơn vị phổ biến ở cuối hoặc giữa
+      s = s.replace(/(triệu\s*đồng|tỷ\s*đồng|trđ|tỷ|đồng|vnd|vnđ|kg|tấn|%)/gi, '');
+
+      // Bỏ khoảng trắng thừa
+      s = s.replace(/\s+/g, '');
+
+      // Bỏ dấu ngăn cách hàng nghìn dạng dấu chấm (vd: 1.000 -> 1000, 12.000 -> 12000)
+      s = s.replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1');
+
+      // Chuyển dấu phẩy thập phân thành dấu chấm để so sánh chuẩn số học
+      s = s.replace(/,/g, '.');
+
+      // Nếu là số hợp lệ, chuẩn hóa về dạng số chuẩn (vd: "4.40" -> "4.4", "1000.0" -> "1000")
+      if (/^-?\d+(\.\d+)?$/.test(s)) {
+        const num = parseFloat(s);
+        if (!Number.isNaN(num)) {
+          return String(num);
+        }
+      }
+      return s;
+    }
+
+    function isQuestionAnswered(q, userAns) {
+      if (q.type === 'single') {
+        return typeof userAns === 'string' && userAns.length > 0;
+      }
+      if (q.type === 'multi') {
+        return Array.isArray(userAns) && userAns.length > 0;
+      }
+      if (q.type === 'fill') {
+        return Array.isArray(userAns) && userAns.some((v) => String(v || '').trim() !== '');
+      }
+      return false;
+    }
+
+    function evaluateQuestion(q, userAns) {
+      const answered = isQuestionAnswered(q, userAns);
+      if (!answered) {
+        return { status: 'blank', isCorrect: false };
+      }
+
+      if (q.type === 'single') {
+        const ok = userAns === q.answer;
+        return { status: ok ? 'correct' : 'wrong', isCorrect: ok };
+      }
+
+      if (q.type === 'multi') {
+        const uSorted = [...userAns].sort().join(',');
+        const mainSorted = [...q.answer].sort().join(',');
+        let ok = uSorted === mainSorted;
+        if (!ok && Array.isArray(q.altAnswers)) {
+          ok = q.altAnswers.some((alt) => [...alt].sort().join(',') === uSorted);
+        }
+        return { status: ok ? 'correct' : 'wrong', isCorrect: ok };
+      }
+
+      if (q.type === 'fill') {
+        const arr = Array.isArray(userAns) ? userAns : [];
+        let allCorrect = true;
+        const blankResults = q.answer.map((acceptedList, idx) => {
+          const normUser = normalizeFillValue(arr[idx] || '');
+          const matched = acceptedList.some((acc) => normalizeFillValue(acc) === normUser);
+          if (!matched) allCorrect = false;
+          return matched;
+        });
+        return { status: allCorrect ? 'correct' : 'wrong', isCorrect: allCorrect, blankResults };
+      }
+
+      return { status: 'wrong', isCorrect: false };
+    }
+
+    // =========================================================================
+    // 5. TRẠNG THÁI ỨNG DỤNG
+    // =========================================================================
+    const state = {
+      screen: 'home', // 'home' | 'exam' | 'result'
+      selectedDuration: 30, // 15 | 30 | 60 | 0 (vô hạn)
+      shuffleQuestions: false,
+
+      // Phiên thi hiện tại
+      session: null,
+      /*
+        session = {
+          examId, title, isRetry,
+          questions: [...],
+          answers: { [qId]: ... },
+          flagged: Set<qId>,
+          currentIndex: 0,
+          navFilter: 'all', // 'all' | 'unanswered' | 'flagged'
+          durationMinutes: 30, // 0 = unlimited
+          remainingSeconds: 1800,
+          elapsedSeconds: 0,
+          timerId: null
+        }
+      */
+
+      // Kết quả sau khi nộp
+      result: null,
+      /*
+        result = {
+          examId, title, isRetry,
+          questions, answers, flagged,
+          evaluations: { [qId]: { status, isCorrect, blankResults? } },
+          correctCount, wrongCount, blankCount, totalCount,
+          score10, accuracy, elapsedSeconds,
+          filter: 'all' // 'all' | 'wrong_blank' | 'wrong' | 'blank' | 'correct' | 'flagged'
+        }
+      */
+    };
+
+    // =========================================================================
+    // 6. TIỆN ÍCH HIỂN THỊ
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatTime(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function stopTimer() {
+      if (state.session && state.session.timerId) {
+        clearInterval(state.session.timerId);
+        state.session.timerId = null;
+      }
+    }
+
+    // =========================================================================
+    // 7. ĐIỀU KHIỂN PHIÊN THI
+    // =========================================================================
+    function startExam(examObj, durationMinutes, isRetry = false) {
+      stopTimer();
+      const qs = state.shuffleQuestions ? shuffleArray(examObj.questions) : [...examObj.questions];
+
+      state.session = {
+        examId: examObj.id,
+        title: examObj.title,
+        isRetry,
+        questions: qs,
+        answers: {},
+        flagged: new Set(),
+        currentIndex: 0,
+        navFilter: 'all',
+        durationMinutes,
+        remainingSeconds: durationMinutes > 0 ? durationMinutes * 60 : 0,
+        elapsedSeconds: 0,
+        timerId: null,
+      };
+
+      state.screen = 'exam';
+      render();
+
+      state.session.timerId = setInterval(() => {
+        if (!state.session || state.screen !== 'exam') {
+          stopTimer();
+          return;
+        }
+        state.session.elapsedSeconds += 1;
+        if (state.session.durationMinutes > 0) {
+          state.session.remainingSeconds -= 1;
+          updateTimerDOM();
+          if (state.session.remainingSeconds <= 0) {
+            stopTimer();
+            submitExam(true);
+          }
+        } else {
+          updateTimerDOM();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDOM() {
+      const el = document.getElementById('exam-timer-display');
+      const wrap = document.getElementById('exam-timer-wrap');
+      if (!el || !wrap || !state.session) return;
+
+      if (state.session.durationMinutes === 0) {
+        el.textContent = formatTime(state.session.elapsedSeconds);
+      } else {
+        el.textContent = formatTime(state.session.remainingSeconds);
+        const isWarning = state.session.remainingSeconds < 300;
+        if (isWarning) {
+          wrap.classList.remove('bg-blue-50', 'text-blue-700', 'border-blue-200');
+          wrap.classList.add('bg-red-50', 'text-red-700', 'border-red-300', 'animate-pulse');
+        }
+      }
+    }
+
+    function submitExam(autoSubmitted = false) {
+      if (!state.session) return;
+      stopTimer();
+      closeModal();
+
+      const { examId, title, isRetry, questions, answers, flagged, elapsedSeconds } = state.session;
+      const evaluations = {};
+      let correctCount = 0;
+      let wrongCount = 0;
+      let blankCount = 0;
+
+      questions.forEach((q) => {
+        const ev = evaluateQuestion(q, answers[q.id]);
+        evaluations[q.id] = ev;
+        if (ev.status === 'correct') correctCount++;
+        else if (ev.status === 'wrong') wrongCount++;
+        else blankCount++;
+      });
+
+      const totalCount = questions.length;
+      const score10 = totalCount > 0 ? Number(((correctCount / totalCount) * 10).toFixed(2)) : 0;
+      const accuracy = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+
+      if (!isRetry) {
+        saveExamHistory(examId, score10);
+      }
+
+      state.result = {
+        examId,
+        title,
+        isRetry,
+        autoSubmitted,
+        questions,
+        answers,
+        flagged: new Set(flagged),
+        evaluations,
+        correctCount,
+        wrongCount,
+        blankCount,
+        totalCount,
+        score10,
+        accuracy,
+        elapsedSeconds,
+        filter: 'all',
+      };
+
+      state.session = null;
+      state.screen = 'result';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+
+      // Kích hoạt pháo giấy chúc mừng nếu đạt điểm 10 tuyệt đối
+      if (totalCount > 0 && correctCount === totalCount) {
+        setTimeout(() => launchConfetti(), 120);
+      }
+    }
+
+    // =========================================================================
+    // 7.1. NHẬN XÉT THEO MỐC ĐIỂM & HIỆU ỨNG PHÁO GIẤY
+    // =========================================================================
+    function getScoreFeedback(score10, correctCount, totalCount) {
+      if (totalCount > 0 && correctCount === totalCount) {
+        return {
+          message: 'Xinh gái còn chăm chỉ thông minh, phần thưởng của bạn là 1 ván Liên Quân',
+          badge: 'ĐIỂM 10 TUYỆT ĐỐI',
+          emoji: '🏆👑',
+          bannerClass: 'bg-gradient-to-r from-amber-50 via-yellow-50 to-purple-50 border-amber-300 shadow-sm',
+          badgeClass: 'bg-gradient-to-r from-amber-500 to-purple-600 text-white',
+          textClass: 'text-purple-900',
+          isPerfect: true,
+        };
+      }
+      if (score10 < 4) {
+        return {
+          message: 'Gà lắm học tiếp đi!',
+          badge: 'CẦN CỐ GẮNG THÊM',
+          emoji: '🐥🔥',
+          bannerClass: 'bg-gradient-to-r from-red-50 to-orange-50 border-red-300',
+          badgeClass: 'bg-red-600 text-white',
+          textClass: 'text-red-900',
+          isPerfect: false,
+        };
+      }
+      if (score10 < 7) {
+        return {
+          message: 'Gần được rồi bạn đang làm rất tốt!',
+          badge: 'ĐANG TIẾN BỘ',
+          emoji: '💪✨',
+          bannerClass: 'bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-300',
+          badgeClass: 'bg-amber-500 text-white',
+          textClass: 'text-amber-900',
+          isPerfect: false,
+        };
+      }
+      return {
+        message: 'Giỏi vậy trời!!!',
+        badge: 'XUẤT SẮC',
+        emoji: '🎉🌟',
+        bannerClass: 'bg-gradient-to-r from-blue-50 to-emerald-50 border-emerald-300',
+        badgeClass: 'bg-emerald-600 text-white',
+        textClass: 'text-emerald-900',
+        isPerfect: false,
+      };
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      const colors = ['#f59e0b', '#a855f7', '#ec4899', '#3b82f6', '#10b981', '#eab308'];
+      const count = 65;
+
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        const size = 7 + Math.random() * 7;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${size * (Math.random() > 0.5 ? 0.6 : 1.3)}px`;
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.borderRadius = Math.random() > 0.5 ? '9999px' : '2px';
+        piece.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        layer.appendChild(piece);
+      }
+
+      setTimeout(() => {
+        if (layer) layer.innerHTML = '';
+      }, 4800);
+    }
+
+    // =========================================================================
+    // 8. MODAL TÙY CHỈNH (KHÔNG DÙNG ALERT/CONFIRM)
+    // =========================================================================
+    function openModal(htmlContent) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = htmlContent;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = '';
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    function showSubmitConfirmModal() {
+      if (!state.session) return;
+      const { questions, answers, flagged } = state.session;
+      const unanswered = questions.filter((q) => !isQuestionAnswered(q, answers[q.id])).length;
+      const flaggedCount = flagged.size;
+
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 animate-fadeIn">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Xác nhận nộp bài</h3>
+              <p class="text-sm text-slate-500">Kiểm tra lại trạng thái trước khi chấm điểm</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 bg-slate-50 rounded-xl p-4 border border-slate-200 mb-5 text-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">Tổng số câu hỏi:</span>
+              <span class="font-semibold text-slate-900">${questions.length} câu</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">Câu chưa làm (bỏ trống):</span>
+              <span class="font-bold ${unanswered > 0 ? 'text-red-600' : 'text-emerald-600'}">${unanswered} câu</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">Câu đang đánh dấu phân vân:</span>
+              <span class="font-bold ${flaggedCount > 0 ? 'text-amber-600' : 'text-slate-700'}">${flaggedCount} câu</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-3">
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition">
+              Quay lại làm tiếp
+            </button>
+            <button onclick="submitExam(false)" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 shadow-sm transition">
+              Nộp bài ngay
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function showExitConfirmModal() {
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6">
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Thoát khỏi bài thi?</h3>
+          <p class="text-sm text-slate-600 mb-5">Tiến độ làm bài hiện tại sẽ không được lưu nếu bạn quay về trang chủ.</p>
+          <div class="flex items-center justify-end gap-3">
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition">
+              Ở lại làm bài
+            </button>
+            <button onclick="exitToHome()" class="px-5 py-2.5 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 transition">
+              Thoát về trang chủ
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function showRetryTimeModal() {
+      if (!state.result) return;
+      const retryQuestions = state.result.questions.filter(
+        (q) => state.result.evaluations[q.id].status !== 'correct'
+      );
+      if (retryQuestions.length === 0) return;
+
+      const options = [
+        { val: 15, label: '15 phút' },
+        { val: 30, label: '30 phút' },
+        { val: 60, label: '60 phút' },
+        { val: 0, label: '∞ Vô hạn' },
+      ];
+
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6">
+          <div class="mb-4">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 mb-2">
+              Ôn tập lại câu chưa đúng
+            </span>
+            <h3 class="text-lg font-bold text-slate-900">Làm lại ${retryQuestions.length} câu sai & bỏ trống</h3>
+            <p class="text-sm text-slate-500 mt-1">Chọn thời gian cho phiên ôn tập lại này:</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 mb-6">
+            ${options
+              .map(
+                (opt) => `
+              <button onclick="startRetryWithDuration(${opt.val})"
+                class="p-3.5 rounded-xl border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50 text-slate-800 font-semibold transition flex flex-col items-center justify-center gap-1">
+                <span class="text-base">${opt.label}</span>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-sm font-medium hover:bg-slate-50 transition">
+              Hủy
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function startRetryWithDuration(durationMinutes) {
+      if (!state.result) return;
+      const retryQuestions = state.result.questions.filter(
+        (q) => state.result.evaluations[q.id].status !== 'correct'
+      );
+      const baseTitle = state.result.title.replace(/\s*\(Làm lại.*\)$/i, '');
+      closeModal();
+      startExam(
+        {
+          id: `${state.result.examId}-retry`,
+          title: `${baseTitle} (Làm lại ${retryQuestions.length} câu)`,
+          questions: retryQuestions,
+        },
+        durationMinutes,
+        true
+      );
+    }
+
+    function exitToHome() {
+      stopTimer();
+      closeModal();
+      state.session = null;
+      state.result = null;
+      state.screen = 'home';
+      render();
+    }
+
+    // =========================================================================
+    // 9. TƯƠNG TÁC TRONG PHÒNG THI
+    // =========================================================================
+    function selectSingleAnswer(qId, key) {
+      if (!state.session) return;
+      state.session.answers[qId] = key;
+      render();
+    }
+
+    function toggleMultiAnswer(qId, key) {
+      if (!state.session) return;
+      const current = Array.isArray(state.session.answers[qId]) ? [...state.session.answers[qId]] : [];
+      const idx = current.indexOf(key);
+      if (idx >= 0) current.splice(idx, 1);
+      else current.push(key);
+      state.session.answers[qId] = current;
+      render();
+    }
+
+    function updateFillAnswer(qId, blankIdx, value) {
+      if (!state.session) return;
+      const q = state.session.questions.find((item) => item.id === qId);
+      if (!q) return;
+      const arr = Array.isArray(state.session.answers[qId])
+        ? [...state.session.answers[qId]]
+        : new Array(q.blanks.length).fill('');
+      arr[blankIdx] = value;
+      state.session.answers[qId] = arr;
+      // Cập nhật nhanh thanh tiến độ và nút điều hướng mà không làm mất focus ô input
+      updateNavigatorAndProgressOnly();
+    }
+
+    function updateNavigatorAndProgressOnly() {
+      if (!state.session) return;
+      const navEl = document.getElementById('question-navigator-grid');
+      const countEl = document.getElementById('answered-count-text');
+      const barEl = document.getElementById('progress-bar-fill');
+      const { questions, answers } = state.session;
+      const answeredCount = questions.filter((q) => isQuestionAnswered(q, answers[q.id])).length;
+      if (countEl) countEl.textContent = `${answeredCount}/${questions.length} câu đã làm`;
+      if (barEl) barEl.style.width = `${Math.round((answeredCount / questions.length) * 100)}%`;
+      if (navEl) navEl.innerHTML = renderNavigatorButtons();
+    }
+
+    function toggleFlag(qId) {
+      if (!state.session) return;
+      if (state.session.flagged.has(qId)) state.session.flagged.delete(qId);
+      else state.session.flagged.add(qId);
+      render();
+    }
+
+    function goToQuestion(index) {
+      if (!state.session) return;
+      if (index < 0 || index >= state.session.questions.length) return;
+      state.session.currentIndex = index;
+      render();
+    }
+
+    function setNavFilter(filter) {
+      if (!state.session) return;
+      state.session.navFilter = filter;
+      render();
+    }
+
+    function setResultFilter(filter) {
+      if (!state.result) return;
+      state.result.filter = filter;
+      render();
+    }
+
+    function setDuration(min) {
+      state.selectedDuration = min;
+      render();
+    }
+
+    function toggleShuffle() {
+      state.shuffleQuestions = !state.shuffleQuestions;
+      render();
+    }
+
+    // Phím tắt trong phòng thi: Trái/Phải chuyển câu, F đánh dấu phân vân
+    window.addEventListener('keydown', (e) => {
+      if (state.screen !== 'exam' || !state.session) return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const modalVisible = !document.getElementById('modal-root').classList.contains('hidden');
+      if (modalVisible) return;
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goToQuestion(state.session.currentIndex + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToQuestion(state.session.currentIndex - 1);
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        const curQ = state.session.questions[state.session.currentIndex];
+        if (curQ) toggleFlag(curQ.id);
+      }
+    });
+
+    // =========================================================================
+    // 10. RENDER GIAO DIỆN: TRANG CHỦ
+    // =========================================================================
+    function renderHome() {
+      const history = loadHistory();
+      const durations = [
+        { val: 15, label: '15 phút', desc: 'Tốc độ nhanh' },
+        { val: 30, label: '30 phút', desc: 'Tiêu chuẩn' },
+        { val: 60, label: '60 phút', desc: 'Thoải mái' },
+        { val: 0, label: '∞ Vô hạn', desc: 'Không giới hạn' },
+      ];
+
+      return `
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+                KT
+              </div>
+              <div>
+                <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Ôn tập Nguyên lý Kế toán</h1>
+                <p class="text-xs sm:text-sm text-slate-500">Hệ thống luyện thi trắc nghiệm máy — 132 câu chuẩn hóa</p>
+              </div>
+            </div>
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100">
+              4 Đề cố định • 33 câu/đề • Không trùng lặp
+            </span>
+          </div>
+        </header>
+
+        <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+          <!-- Khối cấu hình thời gian & xáo trộn -->
+          <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+              <div class="space-y-2.5 flex-1">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">1. Chọn thời gian làm bài</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  ${durations
+                    .map((d) => {
+                      const active = state.selectedDuration === d.val;
+                      return `
+                        <button onclick="setDuration(${d.val})"
+                          class="px-3.5 py-3 rounded-xl border-2 text-left transition ${
+                            active
+                              ? 'border-blue-600 bg-blue-50 text-blue-800 shadow-xs'
+                              : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                          }">
+                          <div class="font-bold text-sm sm:text-base">${d.label}</div>
+                          <div class="text-xs ${active ? 'text-blue-600' : 'text-slate-400'}">${d.desc}</div>
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+
+              <div class="lg:w-72 lg:border-l lg:border-slate-200 lg:pl-6 flex flex-col justify-center">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-2.5">2. Tùy chọn đề thi</h2>
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100/80 transition">
+                  <div>
+                    <div class="text-sm font-semibold text-slate-800">Xáo trộn thứ tự câu</div>
+                    <div class="text-xs text-slate-500">Đảo ngẫu nhiên khi vào thi</div>
+                  </div>
+                  <input type="checkbox" ${state.shuffleQuestions ? 'checked' : ''} onchange="toggleShuffle()"
+                    class="w-5 h-5 rounded accent-blue-600 cursor-pointer" />
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Danh sách 4 đề thi -->
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Chọn đề thi để bắt đầu</h2>
+              <span class="text-xs sm:text-sm text-slate-500">Tổng ngân hàng: <strong>${RAW_QUESTIONS.length}</strong> câu</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              ${EXAMS.map((exam, idx) => {
+                const h = history[exam.id];
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-md hover:border-blue-300 transition p-5 sm:p-6 flex flex-col justify-between gap-4">
+                    <div>
+                      <div class="flex items-start justify-between gap-3 mb-3">
+                        <div>
+                          <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 mb-1.5">
+                            Đề ${idx + 1} / 4
+                          </span>
+                          <h3 class="text-xl font-bold text-slate-900">${exam.title}</h3>
+                        </div>
+                        ${
+                          h
+                            ? `<div class="text-right">
+                                <div class="text-xs text-slate-400">Điểm cao nhất</div>
+                                <div class="text-lg font-extrabold text-emerald-600">${h.bestScore}/10</div>
+                                <div class="text-[11px] text-slate-500">Đã làm ${h.attempts} lần</div>
+                              </div>`
+                            : `<span class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-medium">Chưa làm</span>`
+                        }
+                      </div>
+
+                      <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-3 border border-slate-100 text-xs">
+                        <div>
+                          <div class="font-bold text-slate-800 text-sm">${exam.stats.single}</div>
+                          <div class="text-slate-500">Chọn 1</div>
+                        </div>
+                        <div class="border-x border-slate-200">
+                          <div class="font-bold text-indigo-700 text-sm">${exam.stats.multi}</div>
+                          <div class="text-slate-500">Chọn nhiều</div>
+                        </div>
+                        <div>
+                          <div class="font-bold text-emerald-700 text-sm">${exam.stats.fill}</div>
+                          <div class="text-slate-500">Điền đáp án</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button onclick="startExam(EXAMS[${idx}], state.selectedDuration, false)"
+                      class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-xs transition flex items-center justify-center gap-2">
+                      <span>Bắt đầu làm ${exam.title} (${exam.stats.total} câu)</span>
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Hướng dẫn ngắn gọn -->
+          <section class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4 sm:p-5 text-sm text-slate-700">
+            <div class="font-semibold text-blue-900 mb-1.5">Mẹo sử dụng nhanh trên máy tính:</div>
+            <ul class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs sm:text-sm text-slate-600">
+              <li>• Dùng phím <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-xs font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-xs font-mono">→</kbd> để chuyển câu nhanh.</li>
+              <li>• Nhấn phím <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-xs font-mono">F</kbd> để đánh dấu câu còn phân vân.</li>
+              <li>• Câu điền số hỗ trợ cả dấu <code class="font-mono font-semibold">,</code> và <code class="font-mono font-semibold">.</code> (vd: 4,4 hay 4.4).</li>
+            </ul>
+          </section>
+        </main>
+      `;
+    }
+
+    // =========================================================================
+    // 11. RENDER GIAO DIỆN: PHÒNG THI MÁY
+    // =========================================================================
+    function renderNavigatorButtons() {
+      if (!state.session) return '';
+      const { questions, answers, flagged, currentIndex, navFilter } = state.session;
+
+      const items = questions
+        .map((q, idx) => ({ q, idx }))
+        .filter(({ q }) => {
+          if (navFilter === 'unanswered') return !isQuestionAnswered(q, answers[q.id]);
+          if (navFilter === 'flagged') return flagged.has(q.id);
+          return true;
+        });
+
+      if (items.length === 0) {
+        return `<div class="col-span-full text-center py-6 text-xs text-slate-400">Không có câu nào trong bộ lọc này</div>`;
+      }
+
+      return items
+        .map(({ q, idx }) => {
+          const isCurrent = idx === currentIndex;
+          const isAnswered = isQuestionAnswered(q, answers[q.id]);
+          const isFlagged = flagged.has(q.id);
+
+          let cls = 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+          if (isFlagged) {
+            cls = 'bg-amber-50 text-amber-800 border-amber-400 hover:bg-amber-100';
+          } else if (isAnswered) {
+            cls = 'bg-blue-50 text-blue-700 border-blue-300 hover:bg-blue-100';
+          }
+          if (isCurrent) {
+            cls += ' ring-2 ring-blue-600 ring-offset-1 font-extrabold';
+          }
+
+          return `
+            <button onclick="goToQuestion(${idx})"
+              class="relative h-10 rounded-lg border text-sm font-semibold transition flex items-center justify-center ${cls}">
+              <span>${idx + 1}</span>
+              ${
+                isFlagged
+                  ? `<span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-500 text-white flex items-center justify-center text-[9px]" title="Phân vân">⚑</span>`
+                  : ''
+              }
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function renderExam() {
+      const s = state.session;
+      const q = s.questions[s.currentIndex];
+      const userAns = s.answers[q.id];
+      const isFlagged = s.flagged.has(q.id);
+      const answeredCount = s.questions.filter((item) => isQuestionAnswered(item, s.answers[item.id])).length;
+      const progressPct = Math.round((answeredCount / s.questions.length) * 100);
+      const isWarning = s.durationMinutes > 0 && s.remainingSeconds < 300;
+
+      const typeBadge =
+        q.type === 'multi'
+          ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">Chọn nhiều đáp án</span>`
+          : q.type === 'fill'
+          ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Điền đáp án</span>`
+          : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">Chọn 1 đáp án</span>`;
+
+      let answerSection = '';
+
+      if (q.type === 'single') {
+        answerSection = `
+          <div class="space-y-3 mt-5">
+            ${q.options
+              .map((opt) => {
+                const selected = userAns === opt.key;
+                return `
+                  <button onclick="selectSingleAnswer(${q.id}, '${opt.key}')"
+                    class="w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 ${
+                      selected
+                        ? 'border-blue-600 bg-blue-50/70 shadow-xs'
+                        : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50'
+                    }">
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold shrink-0 mt-0.5 ${
+                      selected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 border border-slate-300'
+                    }">
+                      ${opt.key}
+                    </span>
+                    <span class="text-sm sm:text-base text-slate-800 leading-relaxed">${escapeHtml(opt.text)}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      } else if (q.type === 'multi') {
+        const selectedArr = Array.isArray(userAns) ? userAns : [];
+        answerSection = `
+          <div class="mt-4 mb-2 text-xs text-indigo-700 font-medium">
+            * Chọn tất cả các phương án đúng (có thể chọn nhiều hơn 1 đáp án).
+          </div>
+          <div class="space-y-3">
+            ${q.options
+              .map((opt) => {
+                const selected = selectedArr.includes(opt.key);
+                return `
+                  <button onclick="toggleMultiAnswer(${q.id}, '${opt.key}')"
+                    class="w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 ${
+                      selected
+                        ? 'border-indigo-600 bg-indigo-50/70 shadow-xs'
+                        : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50'
+                    }">
+                    <span class="w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 border-2 ${
+                      selected
+                        ? 'bg-indigo-600 border-indigo-600 text-white'
+                        : 'bg-white border-slate-300 text-transparent'
+                    }">
+                      ✓
+                    </span>
+                    <div class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                      <span class="font-bold text-slate-900 mr-1.5">${opt.key}.</span>${escapeHtml(opt.text)}
+                    </div>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      } else if (q.type === 'fill') {
+        const arr = Array.isArray(userAns) ? userAns : [];
+        answerSection = `
+          <div class="mt-5 space-y-4 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200">
+            <div class="text-xs text-slate-500">
+              Nhập giá trị số (có thể dùng dấu phẩy <strong>,</strong> hoặc dấu chấm <strong>.</strong> cho số thập phân, không cần nhập đơn vị).
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-${Math.min(q.blanks.length, 3)} gap-4">
+              ${q.blanks
+                .map(
+                  (label, bIdx) => `
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                    Trả lời ${bIdx + 1}: <span class="text-blue-700">${escapeHtml(label)}</span>
+                  </label>
+                  <input type="text"
+                    value="${escapeHtml(arr[bIdx] || '')}"
+                    oninput="updateFillAnswer(${q.id}, ${bIdx}, this.value)"
+                    placeholder="Nhập đáp án..."
+                    autocomplete="off"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <!-- Thanh trên cùng cố định -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button onclick="showExitConfirmModal()" class="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition" title="Về trang chủ">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+              </button>
+              <div>
+                <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">${escapeHtml(s.title)}</h1>
+                <div id="answered-count-text" class="text-xs text-slate-500">${answeredCount}/${s.questions.length} câu đã làm</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 sm:gap-3">
+              <div id="exam-timer-wrap" class="px-3.5 py-2 rounded-xl border font-mono font-bold text-sm sm:text-base flex items-center gap-2 ${
+                isWarning
+                  ? 'bg-red-50 text-red-700 border-red-300 animate-pulse'
+                  : 'bg-blue-50 text-blue-700 border-blue-200'
+              }">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span id="exam-timer-display">${
+                  s.durationMinutes === 0 ? formatTime(s.elapsedSeconds) : formatTime(s.remainingSeconds)
+                }</span>
+                ${
+                  s.durationMinutes === 0
+                    ? `<span class="text-xs font-sans font-semibold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">∞ Vô hạn</span>`
+                    : ''
+                }
+              </div>
+
+              <button onclick="showSubmitConfirmModal()"
+                class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-xs transition">
+                Nộp bài
+              </button>
+            </div>
+          </div>
+          <!-- Thanh tiến độ -->
+          <div class="h-1 bg-slate-100 w-full">
+            <div id="progress-bar-fill" class="h-full bg-blue-600 transition-all duration-300" style="width: ${progressPct}%"></div>
+          </div>
+        </header>
+
+        <!-- Nội dung chính: Câu hỏi bên trái, Bảng điều hướng bên phải -->
+        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+          <!-- Khu vực câu hỏi -->
+          <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="text-base sm:text-lg font-extrabold text-blue-700">Câu ${s.currentIndex + 1}</span>
+                <span class="text-xs text-slate-400 font-medium">(Mã gốc #${q.id})</span>
+                ${typeBadge}
+              </div>
+
+              <button onclick="toggleFlag(${q.id})"
+                class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${
+                  isFlagged
+                    ? 'bg-amber-100 border-amber-400 text-amber-900'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-amber-50 hover:border-amber-300'
+                }">
+                <span>⚑</span>
+                <span>${isFlagged ? 'Đã đánh dấu phân vân' : 'Đánh dấu phân vân'}</span>
+              </button>
+            </div>
+
+            <div class="mt-5 text-slate-900 text-base sm:text-[17px] leading-relaxed font-medium whitespace-pre-line-custom">${escapeHtml(q.content)}</div>
+
+            ${answerSection}
+
+            <!-- Điều hướng trước / sau -->
+            <div class="mt-7 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+              <button onclick="goToQuestion(${s.currentIndex - 1})" ${s.currentIndex === 0 ? 'disabled' : ''}
+                class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                <span>Câu trước</span>
+              </button>
+
+              <span class="text-xs sm:text-sm text-slate-400 font-medium">
+                ${s.currentIndex + 1} / ${s.questions.length}
+              </span>
+
+              ${
+                s.currentIndex < s.questions.length - 1
+                  ? `<button onclick="goToQuestion(${s.currentIndex + 1})"
+                      class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-xs transition flex items-center gap-1.5">
+                      <span>Câu tiếp theo</span>
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </button>`
+                  : `<button onclick="showSubmitConfirmModal()"
+                      class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-xs transition">
+                      Hoàn thành & Nộp bài
+                    </button>`
+              }
+            </div>
+          </section>
+
+          <!-- Bảng điều hướng câu hỏi -->
+          <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 lg:sticky lg:top-24">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-slate-900">Bảng câu hỏi</h2>
+              <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                ⚑ ${s.flagged.size} phân vân
+              </span>
+            </div>
+
+            <!-- Bộ lọc nhanh -->
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl mb-4 text-xs font-semibold">
+              ${[
+                { id: 'all', label: 'Tất cả' },
+                { id: 'unanswered', label: 'Chưa làm' },
+                { id: 'flagged', label: 'Phân vân' },
+              ]
+                .map(
+                  (f) => `
+                <button onclick="setNavFilter('${f.id}')"
+                  class="py-1.5 rounded-lg transition ${
+                    s.navFilter === f.id ? 'bg-white text-blue-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                  }">
+                  ${f.label}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+
+            <div id="question-navigator-grid" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-6 gap-2 max-h-80 overflow-y-auto custom-scroll p-1">
+              ${renderNavigatorButtons()}
+            </div>
+
+            <!-- Chú thích màu -->
+            <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-500">
+              <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-blue-50 border border-blue-300"></span>Đã làm</div>
+              <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-slate-50 border border-slate-200"></span>Chưa làm</div>
+              <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-amber-50 border border-amber-400"></span>Phân vân</div>
+              <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded border-2 border-blue-600"></span>Đang xem</div>
+            </div>
+          </aside>
+        </main>
+      `;
+    }
+
+    // =========================================================================
+    // 12. RENDER GIAO DIỆN: KẾT QUẢ & XEM GIẢI THÍCH
+    // =========================================================================
+    function formatOptionText(q, key) {
+      const found = (q.options || []).find((o) => o.key === key);
+      return found ? `${found.key}. ${found.text}` : key;
+    }
+
+    function renderResult() {
+      const r = state.result;
+      const wrongOrBlankCount = r.wrongCount + r.blankCount;
+      const feedback = getScoreFeedback(r.score10, r.correctCount, r.totalCount);
+
+      const filters = [
+        { id: 'all', label: `Tất cả (${r.totalCount})` },
+        { id: 'wrong_blank', label: `Sai & Bỏ trống (${wrongOrBlankCount})` },
+        { id: 'wrong', label: `Câu sai (${r.wrongCount})` },
+        { id: 'blank', label: `Bỏ trống (${r.blankCount})` },
+        { id: 'correct', label: `Câu đúng (${r.correctCount})` },
+        { id: 'flagged', label: `Phân vân (${r.flagged.size})` },
+      ];
+
+      const filteredList = r.questions
+        .map((q, idx) => ({ q, idx, ev: r.evaluations[q.id] }))
+        .filter(({ q, ev }) => {
+          if (r.filter === 'wrong_blank') return ev.status !== 'correct';
+          if (r.filter === 'wrong') return ev.status === 'wrong';
+          if (r.filter === 'blank') return ev.status === 'blank';
+          if (r.filter === 'correct') return ev.status === 'correct';
+          if (r.filter === 'flagged') return r.flagged.has(q.id);
+          return true;
+        });
+
+      return `
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+          <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-base sm:text-lg font-bold text-slate-900">Kết quả: ${escapeHtml(r.title)}</h1>
+              <p class="text-xs text-slate-500">
+                ${r.autoSubmitted ? 'Đã tự động nộp bài khi hết giờ • ' : ''}Thời gian làm bài: ${formatTime(r.elapsedSeconds)}
+              </p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="exitToHome()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+                Về trang chủ
+              </button>
+              ${
+                wrongOrBlankCount > 0
+                  ? `<button onclick="showRetryTimeModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow-xs transition">
+                      Làm lại ${wrongOrBlankCount} câu sai & bỏ trống
+                    </button>`
+                  : ''
+              }
+            </div>
+          </div>
+        </header>
+
+        <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+          <!-- Banner nhận xét theo mốc điểm -->
+          <section class="rounded-2xl border-2 p-5 sm:p-6 ${feedback.bannerClass}">
+            <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+              <div class="text-4xl sm:text-5xl select-none shrink-0">${feedback.emoji}</div>
+              <div class="flex-1">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide uppercase mb-1.5 ${feedback.badgeClass}">
+                  ${feedback.badge} • ${r.score10}/10 điểm
+                </span>
+                <h2 class="text-lg sm:text-2xl font-extrabold leading-snug ${feedback.textClass}">
+                  ${escapeHtml(feedback.message)}
+                </h2>
+              </div>
+              ${
+                feedback.isPerfect
+                  ? `<button onclick="launchConfetti()" class="shrink-0 px-3.5 py-2 rounded-xl bg-white/80 hover:bg-white border border-amber-300 text-amber-800 text-xs font-bold shadow-2xs transition">
+                      🎉 Bắn pháo giấy lại
+                    </button>`
+                  : ''
+              }
+            </div>
+          </section>
+
+          <!-- Bảng tổng kết điểm -->
+          <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 text-center">
+              <div class="col-span-2 sm:col-span-1 bg-blue-50 border border-blue-100 rounded-xl p-4 flex flex-col justify-center">
+                <div class="text-xs font-semibold text-blue-700 uppercase">Điểm thang 10</div>
+                <div class="text-3xl font-extrabold text-blue-700 mt-1">${r.score10}</div>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-4">
+                <div class="text-xs font-semibold text-emerald-700">Câu đúng</div>
+                <div class="text-2xl font-extrabold text-emerald-700 mt-1">${r.correctCount}</div>
+              </div>
+              <div class="bg-red-50 border border-red-100 rounded-xl p-4">
+                <div class="text-xs font-semibold text-red-700">Câu sai</div>
+                <div class="text-2xl font-extrabold text-red-700 mt-1">${r.wrongCount}</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <div class="text-xs font-semibold text-slate-600">Bỏ trống</div>
+                <div class="text-2xl font-extrabold text-slate-700 mt-1">${r.blankCount}</div>
+              </div>
+              <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4">
+                <div class="text-xs font-semibold text-indigo-700">Chính xác</div>
+                <div class="text-2xl font-extrabold text-indigo-700 mt-1">${r.accuracy}%</div>
+              </div>
+            </div>
+
+            ${
+              wrongOrBlankCount > 0
+                ? `
+              <div class="mt-5 p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="text-sm text-amber-900">
+                  Bạn còn <strong>${wrongOrBlankCount} câu</strong> chưa chính xác (${r.wrongCount} sai, ${r.blankCount} bỏ trống). Làm lại ngay để ghi nhớ sâu kiến thức!
+                </div>
+                <button onclick="showRetryTimeModal()" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-xs transition">
+                  Làm lại các câu sai & bỏ trống (${wrongOrBlankCount})
+                </button>
+              </div>
+            `
+                : `
+              <div class="mt-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 font-medium text-center">
+                Xuất sắc! Bạn đã trả lời đúng 100% tất cả các câu hỏi trong phiên thi này.
+              </div>
+            `
+            }
+          </section>
+
+          <!-- Bộ lọc chi tiết -->
+          <section class="flex flex-wrap gap-2">
+            ${filters
+              .map(
+                (f) => `
+              <button onclick="setResultFilter('${f.id}')"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+                  r.filter === f.id
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                }">
+                ${f.label}
+              </button>
+            `
+              )
+              .join('')}
+          </section>
+
+          <!-- Danh sách chi tiết từng câu -->
+          <section class="space-y-4">
+            ${
+              filteredList.length === 0
+                ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">Không có câu hỏi nào khớp với bộ lọc hiện tại.</div>`
+                : filteredList
+                    .map(({ q, idx, ev }) => {
+                      const uAns = r.answers[q.id];
+                      const isFlagged = r.flagged.has(q.id);
+                      const statusBadge =
+                        ev.status === 'correct'
+                          ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ Đúng</span>`
+                          : ev.status === 'wrong'
+                          ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">✕ Sai</span>`
+                          : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">— Bỏ trống</span>`;
+
+                      let comparisonHtml = '';
+                      if (q.type === 'single') {
+                        const userText = uAns ? formatOptionText(q, uAns) : 'Chưa trả lời';
+                        const correctText = formatOptionText(q, q.answer);
+                        comparisonHtml = `
+                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-sm">
+                            <div class="p-3.5 rounded-xl border ${
+                              ev.isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-red-50/70 border-red-200'
+                            }">
+                              <div class="text-xs font-semibold text-slate-500 mb-1">Đáp án bạn chọn:</div>
+                              <div class="font-semibold ${ev.isCorrect ? 'text-emerald-900' : 'text-red-900'}">${escapeHtml(userText)}</div>
+                            </div>
+                            <div class="p-3.5 rounded-xl border bg-emerald-50/70 border-emerald-200">
+                              <div class="text-xs font-semibold text-emerald-700 mb-1">Đáp án đúng:</div>
+                              <div class="font-semibold text-emerald-900">${escapeHtml(correctText)}</div>
+                            </div>
+                          </div>
+                        `;
+                      } else if (q.type === 'multi') {
+                        const uArr = Array.isArray(uAns) && uAns.length > 0 ? [...uAns].sort() : [];
+                        const cArr = [...q.answer].sort();
+                        comparisonHtml = `
+                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-sm">
+                            <div class="p-3.5 rounded-xl border ${
+                              ev.isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-red-50/70 border-red-200'
+                            }">
+                              <div class="text-xs font-semibold text-slate-500 mb-1">Đáp án bạn chọn:</div>
+                              ${
+                                uArr.length > 0
+                                  ? `<ul class="space-y-1 font-semibold ${ev.isCorrect ? 'text-emerald-900' : 'text-red-900'}">${uArr
+                                      .map((k) => `<li>• ${escapeHtml(formatOptionText(q, k))}</li>`)
+                                      .join('')}</ul>`
+                                  : `<div class="font-semibold text-slate-500">Chưa trả lời</div>`
+                              }
+                            </div>
+                            <div class="p-3.5 rounded-xl border bg-emerald-50/70 border-emerald-200">
+                              <div class="text-xs font-semibold text-emerald-700 mb-1">Đáp án đúng:</div>
+                              <ul class="space-y-1 font-semibold text-emerald-900">
+                                ${cArr.map((k) => `<li>• ${escapeHtml(formatOptionText(q, k))}</li>`).join('')}
+                              </ul>
+                            </div>
+                          </div>
+                        `;
+                      } else if (q.type === 'fill') {
+                        const uArr = Array.isArray(uAns) ? uAns : [];
+                        comparisonHtml = `
+                          <div class="mt-4 space-y-2.5 text-sm">
+                            ${q.blanks
+                              .map((label, bIdx) => {
+                                const val = String(uArr[bIdx] || '').trim();
+                                const bOk = ev.blankResults ? ev.blankResults[bIdx] : false;
+                                const acceptedDisplay = q.answer[bIdx].join(' hoặc ');
+                                return `
+                                  <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                                    bOk ? 'bg-emerald-50/60 border-emerald-200' : 'bg-red-50/60 border-red-200'
+                                  }">
+                                    <div>
+                                      <span class="font-semibold text-slate-700">${escapeHtml(label)}:</span>
+                                      <span class="ml-1.5 font-bold ${bOk ? 'text-emerald-800' : 'text-red-800'}">
+                                        ${val ? escapeHtml(val) : '(Bỏ trống)'}
+                                      </span>
+                                    </div>
+                                    <div class="text-emerald-800 font-semibold">
+                                      Đáp án đúng: <span class="px-2 py-0.5 rounded bg-emerald-100">${escapeHtml(acceptedDisplay)}</span>
+                                    </div>
+                                  </div>
+                                `;
+                              })
+                              .join('')}
+                          </div>
+                        `;
+                      }
+
+                      const explanationHtml =
+                        q.explanation && q.explanation.trim() !== '' && q.explanation.trim() !== '—'
+                          ? `
+                            <div class="mt-4 p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-sm text-slate-800">
+                              <div class="font-bold text-blue-900 mb-1">Giải thích / Lưu ý kiểm chứng:</div>
+                              <div class="leading-relaxed">${escapeHtml(q.explanation)}</div>
+                            </div>
+                          `
+                          : '';
+
+                      return `
+                        <article class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-6">
+                          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2">
+                              <span class="font-extrabold text-slate-900">Câu ${idx + 1}</span>
+                              <span class="text-xs text-slate-400">(Mã gốc #${q.id})</span>
+                              ${statusBadge}
+                              ${
+                                isFlagged
+                                  ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">⚑ Phân vân</span>`
+                                  : ''
+                              }
+                            </div>
+                          </div>
+
+                          <div class="text-slate-800 text-sm sm:text-base leading-relaxed font-medium whitespace-pre-line-custom">${escapeHtml(q.content)}</div>
+
+                          ${comparisonHtml}
+                          ${explanationHtml}
+                        </article>
+                      `;
+                    })
+                    .join('')
+            }
+          </section>
+        </main>
+      `;
+    }
+
+    // =========================================================================
+    // 13. HÀM RENDER CHÍNH
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (state.screen === 'home') {
+        app.innerHTML = renderHome();
+      } else if (state.screen === 'exam') {
+        app.innerHTML = renderExam();
+      } else if (state.screen === 'result') {
+        app.innerHTML = renderResult();
+      }
+    }
+
+    // Khởi chạy ứng dụng
+    render();
+  </script>
+</body>
+</html>
